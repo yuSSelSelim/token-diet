@@ -466,6 +466,59 @@ def i18n_stats(rows=None):
                             if r["task"] == "listtuple" and r["condition"] == "rules r3.1")}
 
 
+MODELS_CSV = os.path.join(ROOT, "results", "models.csv")
+# 1-hour cache tier, $ per million tokens; checked against the recorded bill in tests (5-minute tier rows).
+MODEL_PRICE = {
+    "claude-haiku-5-5": {"input_tokens": 0.10, "cache_creation_tokens": 0.20,
+                         "cache_read_tokens": 0.01, "output_tokens": 0.50},
+    "claude-opus-5-5": {"input_tokens": 4.0, "cache_creation_tokens": 8.0,
+                        "cache_read_tokens": 0.20, "output_tokens": 20.0},
+}
+MODEL_NAMES = [("claude-haiku-5-5", "Haiku 5.5"), ("claude-opus-5-5", "Opus 5.5")]
+
+
+def load_models(path=MODELS_CSV):
+    with open(path, encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def model_cost(row):
+    return sum(int(row[k]) * v for k, v in MODEL_PRICE[row["model"]].items()) / 1e6
+
+
+def _mg(rows, model, task, cond):
+    g = [r for r in rows if r["model"] == model and r["task"] == task and r["condition"] == cond]
+    assert len(g) == 3, f"{model}/{task}/{cond}: expected 3 runs, got {len(g)}"
+    return g
+
+
+def models_table(rows=None):
+    rows = rows or load_models()
+    out = ["| Model | Task | Reply tokens | Cost | Score (no rules · rules r3.1) |", "|---|---|---:|---:|---|"]
+    for model, name in MODEL_NAMES:
+        for task, label in R3_TASKS:
+            a, b = (_mg(rows, model, task, c) for c in ("No rules", "rules r3.1"))
+            ra, rb = (sum(int(r["answer_tokens"]) for r in g) / 3 for g in (a, b))
+            ca, cb = (sum(map(model_cost, g)) / 3 for g in (a, b))
+            out.append(f"| {name} | {label} | {ra:,.0f} → **{rb:,.0f}** ({rb / ra - 1:+.0%}) | "
+                       f"${ca:.4f} → **${cb:.4f}** ({cb / ca - 1:+.0%}) | "
+                       f"{_r3_score(a, task)} · {_r3_score(b, task)} |")
+    return "\n".join(out)
+
+
+def models_stats(rows=None):
+    rows = rows or load_models()
+    out = {}
+    for model, _ in MODEL_NAMES:
+        cost = {(t, c): sum(map(model_cost, _mg(rows, model, t, c))) / 3
+                for t, _ in R3_TASKS for c in ("No rules", "rules r3.1")}
+        short = [t for t, _ in R3_TASKS if t != "long_session"]
+        out[model] = {"long": round(100 * (1 - cost["long_session", "rules r3.1"] / cost["long_session", "No rules"])),
+                      "cheaper": sum(cost[t, "rules r3.1"] <= cost[t, "No rules"] for t, _ in R3_TASKS),
+                      "short_cheaper": sum(cost[t, "rules r3.1"] <= cost[t, "No rules"] for t in short)}
+    return out
+
+
 if __name__ == "__main__":
     for name, t in tables().items():
         print(f"<!-- {name} -->\n{t}\n")
@@ -476,5 +529,7 @@ if __name__ == "__main__":
     print(r3_stats())
     print(i18n_table())
     print(i18n_stats())
+    print(models_table())
+    print(models_stats())
     for t in vs_caveman_tables().values():
         print(t)

@@ -3,6 +3,7 @@
 ## 1.1.0
 - Rules r3.1: two-tier skill. Core `SKILL.md` ~350 tokens (was ~740) + `references/more.md` read only when needed. Decision questions name each option's key pros; "X vs Y" covers speed/memory/safety.
 - Benchmark (84 runs, `results/r3.csv`): 10-turn coding session −35% cost vs no rules (−7% vs 1.0.0); replies 39–61% shorter; 5 of 6 one-shot tasks cost no more than no rules (worst +8%); chat coverage 53/54 (no rules 54/54).
+- Haiku/Opus benchmark (`results/models.csv`): Opus 5.5: cheaper on 7 of 7 tasks, 10-turn session −39% cost. Haiku 5.5: replies shorter on every task but cost about the same (session −3%, cheaper on 2 of 7).
 - Multilingual benchmark (`results/i18n.csv`): In Arabic, Russian, Chinese, Spanish and Hindi: chat replies 53–66% shorter, code replies 24–44% shorter, 90/90 chat concepts, every code run passed, 60/60 replies in the user's language.
 - Shell output filter (Claude Code): flutter/dart test, gradle, jest/vitest/npm/yarn/pnpm test, go test/build, expo export/doctor. No new auto-approval.
 - `token-diet/scripts/compress_md.py`: offline, meaning-safe shrinking of CLAUDE.md / AGENTS.md (dry run by default, `.orig` backup).

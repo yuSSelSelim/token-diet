@@ -7,6 +7,7 @@ Most tokenizers are trained mostly on English, so other languages cost more: Tur
 - ⭐ **1.1.0, 84 runs, Claude Sonnet 5.5:** 10-turn coding session −35% cost vs no rules (−7% vs 1.0.0); replies 39–61% shorter; 5 of 6 one-shot tasks cost no more than no rules (worst +8%); chat coverage 53/54 (no rules 54/54). Every code run passed its hidden tests.
 - 🌍 Replies stay in the user's language; everything the user doesn't read (reasoning, code, commits, subagent briefs) is English.
 - ✂️ Answers 42–79% shorter than no rules in Turkish and German.
+- 🧠 Opus 5.5: cheaper on 7 of 7 tasks, 10-turn session −39% cost. Haiku 5.5: replies shorter on every task but cost about the same (session −3%, cheaper on 2 of 7).
 - 🌐 In Arabic, Russian, Chinese, Spanish and Hindi: chat replies 53–66% shorter, code replies 24–44% shorter, 90/90 chat concepts, every code run passed, 60/60 replies in the user's language.
 - 🥊 Repeated runs (3 each): shorter than Chisle on all 5 tasks with more content covered. Single runs: shorter than [Chisle](https://github.com/JayPokale/Chisle) in 5 of 6 scenarios, 25% shorter on average.
 - ⚡ Head-to-head vs [caveman](https://github.com/JuliusBrussee/caveman) (skill only, real billed usage): shorter replies (−21–61%) and lower billed cost (−4–17%) on 7 of 7 tasks; 10-turn coding session −27% cost vs no rules and −17% vs caveman.
@@ -115,6 +116,30 @@ The core rule file is ~350 tokens, o200k (1.0.0: ~740; Chisle: ~755). `reference
 
 - Long session: −35% cost vs no rules, −7% vs rules r2, all hidden checks passed.
 - One-shot tasks: loading the skill adds a turn, so billed tokens roughly double on chat questions; cache makes the cost about even. 5 of 6 cost no more than no rules; the worst (refactor) costs +8%.
+
+### Other models (rules r3.1 vs no rules, 3 runs each)
+
+84 runs on Claude Haiku 5.5 and Opus 5.5 (medium effort) with the same 7 tasks. Cost is normalized to each model's 1-hour cache price (`MODEL_PRICE` in `scripts/make_tables.py`). Raw data: [`results/models.csv`](results/models.csv).
+
+| Model | Task | Reply tokens | Cost | Score (no rules · rules r3.1) |
+|---|---|---:|---:|---|
+| Haiku 5.5 | chat: list vs tuple | 1,105 → **336** (-70%) | $0.0023 → **$0.0025** (+8%) | 18/18 · 18/18 |
+| Haiku 5.5 | chat: git merge vs rebase | 726 → **246** (-66%) | $0.0021 → **$0.0025** (+18%) | 14/18 · 16/18 |
+| Haiku 5.5 | chat: Redux vs Context | 499 → **201** (-60%) | $0.0020 → **$0.0022** (+13%) | 16/18 · 16/18 |
+| Haiku 5.5 | code: fix 7 bugs | 727 → **365** (-50%) | $0.0067 → **$0.0066** (-2%) | 3/3 pass · 3/3 pass |
+| Haiku 5.5 | code: debug | 392 → **319** (-19%) | $0.0034 → **$0.0040** (+18%) | 3/3 pass · 3/3 pass |
+| Haiku 5.5 | code: refactor | 440 → **311** (-29%) | $0.0048 → **$0.0050** (+6%) | 3/3 pass, 18.7 lines · 3/3 pass, 10.7 lines |
+| Haiku 5.5 | 10-turn coding session | 2,814 → **1,808** (-36%) | $0.0201 → **$0.0195** (-3%) | 3/3 pass · 3/3 pass |
+| Opus 5.5 | chat: list vs tuple | 1,267 → **391** (-69%) | $0.0896 → **$0.0738** (-18%) | 18/18 · 18/18 |
+| Opus 5.5 | chat: git merge vs rebase | 860 → **402** (-53%) | $0.0782 → **$0.0747** (-4%) | 17/18 · 15/18 |
+| Opus 5.5 | chat: Redux vs Context | 746 → **352** (-53%) | $0.0765 → **$0.0736** (-4%) | 18/18 · 18/18 |
+| Opus 5.5 | code: fix 7 bugs | 772 → **356** (-54%) | $0.1713 → **$0.1410** (-18%) | 3/3 pass · 3/3 pass |
+| Opus 5.5 | code: debug | 518 → **246** (-53%) | $0.1077 → **$0.0942** (-13%) | 3/3 pass · 3/3 pass |
+| Opus 5.5 | code: refactor | 502 → **263** (-48%) | $0.1061 → **$0.0947** (-11%) | 3/3 pass, 19.3 lines · 3/3 pass, 11.0 lines |
+| Opus 5.5 | 10-turn coding session | 4,801 → **2,376** (-51%) | $0.6950 → **$0.4267** (-39%) | 3/3 pass · 3/3 pass |
+
+- Opus 5.5: cheaper on 7 of 7 tasks, 10-turn session −39% cost. Haiku 5.5: replies shorter on every task but cost about the same (session −3%, cheaper on 2 of 7).
+- On Haiku the skill still costs a turn to load and Haiku's hidden output stays high, so the saving is in reply length, not in the bill. Use it on Haiku for shorter answers; on Sonnet and Opus it also cuts cost.
 
 ### Other languages (rules r3.1 vs no rules, Sonnet, 3 runs each)
 
