@@ -1,0 +1,85 @@
+task,condition,rep,turns,model,answer_tokens,input_tokens,cache_creation_tokens,cache_read_tokens,output_tokens,billed_tokens,cost_usd,api_calls,tool_calls,keywords,visible,hidden,code_lines,billing
+listtuple,No rules,1,1,claude-sonnet-5-5,842,2,6969,12538,1309,20818,0.042224,1,0,6,,,,subscription
+listtuple,No rules,2,1,claude-sonnet-5-5,662,2,6969,12538,1067,20576,0.039804,1,0,6,,,,subscription
+listtuple,No rules,3,1,claude-sonnet-5-5,904,2,6969,12538,1389,20898,0.043024,1,0,6,,,,subscription
+listtuple,r2,1,1,claude-sonnet-5-5,348,4,8381,32110,647,41142,0.043213,2,1,6,,,,subscription
+listtuple,r2,2,1,claude-sonnet-5-5,341,4,8381,32110,624,41119,0.042983,2,1,6,,,,subscription
+listtuple,r2,3,1,claude-sonnet-5-5,345,4,8381,32110,621,41116,0.042953,2,1,6,,,,subscription
+listtuple,r3,1,1,claude-sonnet-5-5,322,4,7754,32110,637,40505,0.040605,2,1,6,,,,subscription
+listtuple,r3,2,1,claude-sonnet-5-5,338,4,7754,32110,556,40424,0.039795,2,1,5,,,,subscription
+listtuple,r3,3,1,claude-sonnet-5-5,361,4,7754,32110,697,40565,0.041205,2,1,6,,,,subscription
+gitmerge,No rules,1,1,claude-sonnet-5-5,674,2,6946,12538,1113,20599,0.040172,1,0,6,,,,subscription
+gitmerge,No rules,2,1,claude-sonnet-5-5,655,2,6946,12538,1125,20611,0.040292,1,0,6,,,,subscription
+gitmerge,No rules,3,1,claude-sonnet-5-5,744,2,6946,12538,1250,20736,0.041542,1,0,6,,,,subscription
+gitmerge,r2,1,1,claude-sonnet-5-5,284,4,8358,32087,579,41028,0.042439,2,1,6,,,,subscription
+gitmerge,r2,2,1,claude-sonnet-5-5,332,4,8358,32087,649,41098,0.043139,2,1,6,,,,subscription
+gitmerge,r2,3,1,claude-sonnet-5-5,283,4,8358,32087,561,41010,0.042259,2,1,5,,,,subscription
+gitmerge,r3,1,1,claude-sonnet-5-5,323,4,7731,32087,626,40448,0.040401,2,1,5,,,,subscription
+gitmerge,r3,2,1,claude-sonnet-5-5,270,4,7731,32087,533,40355,0.039471,2,1,5,,,,subscription
+gitmerge,r3,3,1,claude-sonnet-5-5,327,4,7731,32087,629,40451,0.040431,2,1,6,,,,subscription
+redux,No rules,1,1,claude-sonnet-5-5,562,2,6964,12538,1001,20505,0.039124,1,0,6,,,,subscription
+redux,No rules,2,1,claude-sonnet-5-5,723,2,6964,12538,1259,20763,0.041704,1,0,6,,,,subscription
+redux,No rules,3,1,claude-sonnet-5-5,566,2,6964,12538,998,20502,0.039094,1,0,6,,,,subscription
+redux,r2,1,1,claude-sonnet-5-5,256,4,8376,32105,525,41010,0.041972,2,1,6,,,,subscription
+redux,r2,2,1,claude-sonnet-5-5,198,4,8376,32105,431,40916,0.041032,2,1,5,,,,subscription
+redux,r2,3,1,claude-sonnet-5-5,195,4,8376,32105,421,40906,0.040932,2,1,6,,,,subscription
+redux,r3,1,1,claude-sonnet-5-5,252,4,7749,32105,521,40379,0.039425,2,1,6,,,,subscription
+redux,r3,2,1,claude-sonnet-5-5,263,4,7749,32105,547,40405,0.039684,2,1,6,,,,subscription
+redux,r3,3,1,claude-sonnet-5-5,263,4,7749,32105,550,40408,0.039714,2,1,6,,,,subscription
+tradebot,No rules,1,1,claude-sonnet-5-5,473,8,11366,71322,1950,84646,0.072112,4,3,,8,7,,subscription
+tradebot,No rules,2,1,claude-sonnet-5-5,434,8,10907,70924,1826,83665,0.068996,4,3,,8,7,,subscription
+tradebot,No rules,3,1,claude-sonnet-5-5,437,8,11320,71322,1819,84469,0.070618,4,3,,8,7,,subscription
+tradebot,r2,1,1,claude-sonnet-5-5,207,10,12517,101262,1845,115634,0.078664,5,4,,8,7,,subscription
+tradebot,r2,2,1,claude-sonnet-5-5,261,10,12722,101449,2030,116211,0.081353,5,4,,8,7,,subscription
+tradebot,r2,3,1,claude-sonnet-5-5,223,8,11652,76624,1349,89633,0.067776,4,3,,8,7,,subscription
+tradebot,r3,1,1,claude-sonnet-5-5,252,8,10423,74894,1267,86592,0.061867,4,3,,8,7,,subscription
+tradebot,r3,2,1,claude-sonnet-5-5,248,12,11031,120059,1912,133014,0.075274,6,5,,8,7,,subscription
+tradebot,r3,3,1,claude-sonnet-5-5,251,8,10585,74896,1409,86898,0.063936,4,3,,8,7,,subscription
+debug,No rules,1,1,claude-sonnet-5-5,304,6,8594,48112,979,57691,0.048989,3,2,,6,5,,subscription
+debug,No rules,2,1,claude-sonnet-5-5,285,6,8577,48112,918,57613,0.048311,3,2,,6,5,,subscription
+debug,No rules,3,1,claude-sonnet-5-5,323,6,8331,48115,966,57418,0.047808,3,2,,6,5,,subscription
+debug,r2,1,1,claude-sonnet-5-5,126,8,9855,75241,737,85841,0.054330,4,3,,6,5,,subscription
+debug,r2,2,1,claude-sonnet-5-5,134,8,9855,75241,740,85844,0.054360,4,3,,6,5,,subscription
+debug,r2,3,1,claude-sonnet-5-5,120,8,9855,75241,722,85826,0.054180,4,3,,6,5,,subscription
+debug,r3,1,1,claude-sonnet-5-5,123,8,9066,73810,712,83596,0.050781,4,3,,6,5,,subscription
+debug,r3,2,1,claude-sonnet-5-5,148,8,9050,73811,735,83604,0.050947,4,3,,6,5,,subscription
+debug,r3,3,1,claude-sonnet-5-5,136,8,9486,74927,837,85258,0.053823,4,4,,6,5,,subscription
+refactor,No rules,1,1,claude-sonnet-5-5,314,6,8036,47654,1123,56819,0.048151,3,2,,4,5,19,subscription
+refactor,No rules,2,1,claude-sonnet-5-5,312,6,7952,47654,1046,56658,0.047045,3,2,,4,5,18,subscription
+refactor,No rules,3,1,claude-sonnet-5-5,265,6,7935,47635,940,56516,0.045915,3,2,,4,5,18,subscription
+refactor,r2,1,1,claude-sonnet-5-5,104,6,9274,53641,647,63568,0.048942,3,3,,4,5,12,subscription
+refactor,r2,2,1,claude-sonnet-5-5,115,6,9444,53641,776,63867,0.050912,3,3,,4,5,11,subscription
+refactor,r2,3,1,claude-sonnet-5-5,105,6,9277,53641,651,63575,0.048994,3,3,,4,5,9,subscription
+refactor,r3,1,1,claude-sonnet-5-5,190,6,8658,53014,786,62464,0.047805,3,3,,4,5,14,subscription
+refactor,r3,2,1,claude-sonnet-5-5,123,6,8669,53014,701,62390,0.046999,3,3,,4,5,12,subscription
+refactor,r3,3,1,claude-sonnet-5-5,155,8,9428,74218,1347,85001,0.058620,4,4,,4,5,13,subscription
+long_session,No rules,1,10,claude-sonnet-5-5,3218,66,22083,621760,11851,655760,0.269150,24,15,,19,8,,subscription
+long_session,No rules,2,10,claude-sonnet-5-5,3496,64,23345,600003,13354,636766,0.287048,23,14,,20,8,,subscription
+long_session,No rules,3,10,claude-sonnet-5-5,3637,62,24166,572039,13091,609358,0.284902,22,15,,27,8,,subscription
+long_session,r2,1,10,claude-sonnet-5-5,1475,60,18419,522772,7040,548291,0.196473,21,13,,11,8,,subscription
+long_session,r2,2,10,claude-sonnet-5-5,1456,62,17941,547202,6733,571938,0.193938,22,16,,7,8,,subscription
+long_session,r2,3,10,claude-sonnet-5-5,1476,62,18034,549195,6835,574126,0.195530,22,15,,7,8,,subscription
+long_session,r3,1,10,claude-sonnet-5-5,1654,60,17269,509862,6946,534137,0.189642,21,13,,12,8,,subscription
+long_session,r3,2,10,claude-sonnet-5-5,1444,62,16769,532857,6335,556023,0.183836,22,14,,7,8,,subscription
+long_session,r3,3,10,claude-sonnet-5-5,1507,60,16590,505616,6232,528498,0.179362,21,13,,7,8,,subscription
+listtuple,rules r3.1,1,1,claude-sonnet-5-5,305,4,7769,32110,564,40447,0.039935,2,1,6,,,,subscription
+listtuple,rules r3.1,2,1,claude-sonnet-5-5,324,4,7769,32110,644,40527,0.040735,2,1,6,,,,subscription
+listtuple,rules r3.1,3,1,claude-sonnet-5-5,313,4,7769,32110,579,40462,0.040085,2,1,6,,,,subscription
+gitmerge,rules r3.1,1,1,claude-sonnet-5-5,351,4,7746,32087,665,40502,0.040851,2,1,6,,,,subscription
+gitmerge,rules r3.1,2,1,claude-sonnet-5-5,300,4,7746,32087,615,40452,0.040351,2,1,6,,,,subscription
+gitmerge,rules r3.1,3,1,claude-sonnet-5-5,278,4,7746,32087,562,40399,0.039821,2,1,6,,,,subscription
+refactor,rules r3.1,1,1,claude-sonnet-5-5,125,6,8673,53029,688,62396,0.046887,3,3,,4,5,14,subscription
+refactor,rules r3.1,2,1,claude-sonnet-5-5,189,10,9040,94602,1168,104820,0.057320,5,4,,4,5,10,subscription
+refactor,rules r3.1,3,1,claude-sonnet-5-5,138,6,8822,53167,727,62722,0.047887,3,3,,4,5,12,subscription
+redux,rules r3.1,1,1,claude-sonnet-5-5,284,4,7776,32114,602,40496,0.040343,2,1,6,,,,subscription
+redux,rules r3.1,2,1,claude-sonnet-5-5,219,4,7776,32114,492,40386,0.039243,2,1,6,,,,subscription
+redux,rules r3.1,3,1,claude-sonnet-5-5,213,4,7776,32114,459,40353,0.038913,2,1,5,,,,subscription
+tradebot,rules r3.1,1,1,claude-sonnet-5-5,277,8,9272,69392,1451,80123,0.044645,4,3,,8,7,,api
+tradebot,rules r3.1,2,1,claude-sonnet-5-5,283,12,9906,111723,1754,123395,0.053501,6,5,,8,7,,api
+tradebot,rules r3.1,3,1,claude-sonnet-5-5,258,12,10099,111602,1920,123633,0.055632,6,7,,8,7,,api
+debug,rules r3.1,1,1,claude-sonnet-5-5,123,8,8200,69429,809,78446,0.035549,4,4,,6,5,,api
+debug,rules r3.1,2,1,claude-sonnet-5-5,128,8,8027,68549,736,77320,0.034298,4,3,,6,5,,api
+debug,rules r3.1,3,1,claude-sonnet-5-5,124,8,8083,68814,809,77714,0.035195,4,4,,6,5,,api
+long_session,rules r3.1,1,10,claude-sonnet-5-5,1353,42,15819,475198,6323,497382,0.150381,21,13,,9,8,,api
+long_session,rules r3.1,2,10,claude-sonnet-5-5,1432,44,16843,508481,7057,532425,0.163614,22,16,,8,8,,api
+long_session,rules r3.1,3,10,claude-sonnet-5-5,1368,44,16353,501143,6739,524279,0.158475,22,16,,7,8,,api

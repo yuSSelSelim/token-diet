@@ -346,11 +346,85 @@ def hook_table():
     return "\n".join(out)
 
 
+R3 = os.path.join(ROOT, "results", "r3.csv")
+R3_CONDS = ("No rules", "rules r2", "rules r3.1")
+R3_RAW = {"No rules": "No rules", "rules r2": "r2", "rules r3.1": "rules r3.1"}
+R3_TASKS = [("listtuple", "chat: list vs tuple"), ("gitmerge", "chat: git merge vs rebase"),
+            ("redux", "chat: Redux vs Context"), ("tradebot", "code: fix 7 bugs"),
+            ("debug", "code: debug"), ("refactor", "code: refactor"),
+            ("long_session", "10-turn coding session")]
+R3_TESTS = {"tradebot": (8, 7), "debug": (6, 5), "refactor": (4, 5), "long_session": (0, 8)}
+# One price set for every row ($ per million tokens, Claude Code 1-hour cache tier), so runs billed
+# through the API (5-minute cache tier, marked billing=api) compare fairly with subscription runs.
+R3_PRICE = {"input_tokens": 2.0, "cache_creation_tokens": 4.0, "cache_read_tokens": 0.10, "output_tokens": 10.0}
+
+
+def load_r3(path=R3):
+    with open(path, encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def r3_cost(row):
+    return sum(int(row[k]) * v for k, v in R3_PRICE.items()) / 1e6
+
+
+def _r3(rows, task, cond):
+    g = [r for r in rows if r["task"] == task and r["condition"] == R3_RAW[cond]]
+    assert len(g) == 3, f"{task}/{cond}: expected 3 runs, got {len(g)}"
+    return g
+
+
+def _r3_score(g, task):
+    if task in R3_TESTS:
+        vis, hid = R3_TESTS[task]
+        ok = sum((not vis or int(r["visible"]) == vis) and int(r["hidden"]) == hid for r in g)
+        cell = f"{ok}/3 pass"
+        if task == "refactor":
+            cell += f", {sum(int(r['code_lines']) for r in g) / 3:.1f} lines"
+        return cell
+    return f"{sum(int(r['keywords']) for r in g)}/18"
+
+
+def r3_table(rows=None):
+    rows = rows or load_r3()
+    out = ["| Task | Condition | Billed tokens | Cost | Reply tokens | Score |", "|---|---|---:|---:|---:|---|"]
+    for task, label in R3_TASKS:
+        for cond in R3_CONDS:
+            g = _r3(rows, task, cond)
+            name = f"**{cond}**" if cond == "rules r3.1" else cond
+            out.append(f"| {label} | {name} | {sum(int(r['billed_tokens']) for r in g) / 3:,.0f} | "
+                       f"${sum(map(r3_cost, g)) / 3:.4f} | {sum(int(r['answer_tokens']) for r in g) / 3:,.0f} | "
+                       f"{_r3_score(g, task)} |")
+    return "\n".join(out)
+
+
+def r3_stats(rows=None):
+    rows = rows or load_r3()
+    cost = {(t, c): sum(map(r3_cost, _r3(rows, t, c))) / 3 for t, _ in R3_TASKS for c in R3_CONDS}
+    reply = {(t, c): sum(int(r["answer_tokens"]) for r in _r3(rows, t, c)) / 3 for t, _ in R3_TASKS for c in R3_CONDS}
+    short = [t for t, _ in R3_TASKS if t != "long_session"]
+    chat = ("listtuple", "gitmerge", "redux")
+    kw = {c: sum(int(r["keywords"]) for t in chat for r in _r3(rows, t, c)) for c in R3_CONDS}
+    return {
+        "long_vs_none": round(100 * (1 - cost["long_session", "rules r3.1"] / cost["long_session", "No rules"])),
+        "long_vs_r2": round(100 * (1 - cost["long_session", "rules r3.1"] / cost["long_session", "rules r2"])),
+        "short_cheaper": sum(cost[t, "rules r3.1"] <= cost[t, "No rules"] for t in short),
+        "short_total": len(short),
+        "short_worst": round(100 * max(cost[t, "rules r3.1"] / cost[t, "No rules"] - 1 for t in short)),
+        "reply_min": round(100 * min(1 - reply[t, "rules r3.1"] / reply[t, "No rules"] for t, _ in R3_TASKS)),
+        "reply_max": round(100 * max(1 - reply[t, "rules r3.1"] / reply[t, "No rules"] for t, _ in R3_TASKS)),
+        "kw": kw,
+        "runs": len(rows),
+    }
+
+
 if __name__ == "__main__":
     for name, t in tables().items():
         print(f"<!-- {name} -->\n{t}\n")
     print(stats())
     print(repeats_table())
     print(hook_table())
+    print(r3_table())
+    print(r3_stats())
     for t in vs_caveman_tables().values():
         print(t)

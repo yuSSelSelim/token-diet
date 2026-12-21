@@ -26,13 +26,17 @@ def load(value):
     return value
 
 
-def gpt_counts(text):
+O200K = ("o200k_base", "GPT-5.x / 4o (o200k)")
+CL100K = ("cl100k_base", "GPT-4 (cl100k)")
+
+
+def gpt_counts(text, encodings=(O200K, CL100K)):
     try:
         import tiktoken
     except ImportError:
         return {}
     out = {}
-    for name, label in (("o200k_base", "GPT-5.x / 4o (o200k)"), ("cl100k_base", "GPT-4 (cl100k)")):
+    for name, label in encodings:
         try:
             out[label] = len(tiktoken.get_encoding(name).encode(text))
         except Exception as e:  # e.g. encoding download blocked

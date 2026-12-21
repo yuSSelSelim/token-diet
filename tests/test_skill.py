@@ -58,3 +58,15 @@ def test_no_trailing_whitespace_or_tabs():
         for i, line in enumerate(f, 1):
             assert "\t" not in line, f"tab on line {i}"
             assert line.rstrip("\n") == line.rstrip("\n").rstrip(), f"trailing space on line {i}"
+
+
+def test_core_is_small_and_reference_exists():
+    tiktoken = pytest.importorskip("tiktoken")
+    _, body = split()
+    try:
+        enc = tiktoken.get_encoding("o200k_base")
+    except Exception as e:
+        pytest.skip(f"o200k unavailable: {e}")
+    assert len(enc.encode(body)) <= 400, "core rules must stay small: move rarely needed rules to references/"
+    assert "references/more.md" in body
+    assert os.path.isfile(os.path.join(SKILL, "references", "more.md"))

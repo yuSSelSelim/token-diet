@@ -4,6 +4,7 @@
 
 Most tokenizers are trained mostly on English, so other languages cost more: Turkish, German or Spanish often take 1.3–2x the tokens of the same text in English, and some languages far more. token-diet makes the agent think and work in English, read less, write only the code that is needed, and reply briefly in the user's own language.
 
+- ⭐ **1.1.0, 84 runs, Claude Sonnet 5.5:** 10-turn coding session −35% cost vs no rules (−7% vs 1.0.0); replies 39–61% shorter; 5 of 6 one-shot tasks cost no more than no rules (worst +8%); chat coverage 53/54 (no rules 54/54). Every code run passed its hidden tests.
 - 🌍 Replies stay in the user's language; everything the user doesn't read (reasoning, code, commits, subagent briefs) is English.
 - ✂️ Answers 42–79% shorter than no rules (tested in Turkish and German).
 - 🥊 Repeated runs (3 each): shorter than Chisle on all 5 tasks with more content covered. Single runs: shorter than [Chisle](https://github.com/JayPokale/Chisle) in 5 of 6 scenarios, 25% shorter on average.
@@ -11,7 +12,7 @@ Most tokenizers are trained mostly on English, so other languages cost more: Tur
 - ✅ No quality loss in testing: 8/8 token-diet runs at full quality; every code run passed 8/8 visible + 7/7 hidden tests.
 - 📏 Ships a native-vs-English token counter and the full benchmark kit, so you can re-check every claim.
 
-**Release v1.0.0 ships rules r2.** (Yayınlanan sürüm = rules r2.) The labels `rules r1` and `rules r2` identify rule sets tested during development. The stricter `rules r1 (experiment)` variant was evaluated separately.
+**Release v1.1.0 ships rules r3.1** (Yayınlanan sürüm = rules r3.1): a ~350-token core `SKILL.md` plus `references/more.md`, read only when needed. Earlier labels `rules r1` and `rules r2` (v1.0.0) are kept below as history.
 
 ## Install
 
@@ -35,7 +36,16 @@ Use a persistent Python installation. Review the [hook source](token-diet/hooks/
 
 **Upgrading Codex**: run `./install.sh codex --hooks` to replace the previous script and migrate its managed `PreToolUse` entry. Check for any custom entries pointing to older copies and remove them. The updated script ignores all Codex `PreToolUse` events.
 
-**Claude Code** uses `PreToolUse` in `settings.json` to wrap simple `pytest`, `python -m pytest`, `npm test`, `cargo build`, `git log`, `ls -R` and `find` commands in Bash or Zsh. It merges stderr into stdout, preserves the exit status with `pipefail`, and returns output when the command finishes. A single leading `cd path &&` and a final `| tail`, `| tail -20` or `2>&1 | tail -n 20` are supported together or separately. The filter replaces the final tail using the smaller of its line count and the configured cap. Tiny tails, other pipelines, redirects, command chains and verbose requests pass through.
+**Supported commands / Desteklenen komutlar**
+
+- **Claude Code and Codex / Claude Code ve Codex** — `git log`, `ls -R`, `find`
+- **Claude Code only / Yalnızca Claude Code**
+  - **Tests and builds / Testler ve derlemeler** — `pytest`, `python -m pytest`, `cargo build`, `flutter test`, `dart test`, `go test ./...`, `go build`
+  - **Gradle tasks / Gradle görevleri** — `./gradlew` / `gradle` → `test`, `build`, `assembleDebug`
+  - **JavaScript tests / JavaScript testleri** — `jest`, `npx jest`, `npm test`, `yarn test`, `pnpm test`, `vitest`, `npx vitest run`
+  - **Expo errors and summaries / Expo hataları ve özetleri** — `npx expo export`, `expo doctor`, `npx expo doctor`
+
+**Claude Code** uses `PreToolUse` in `settings.json` to wrap supported Bash or Zsh commands. It merges stderr into stdout, preserves the exit status with `pipefail`, and returns output when the command finishes. A single leading `cd path &&` and a final `| tail`, `| tail -20` or `2>&1 | tail -n 20` are supported together or separately. The filter replaces the final tail using the smaller of its line count and the configured cap. Tiny tails, other pipelines, redirects, command chains and verbose requests pass through.
 
 Set `TOKEN_DIET_LINES` to adjust the cap. Long results start with `[truncated N lines]`. The filter prioritizes summaries, failure names and errors, then recent lines. A single long line can still be large. Use `TOKEN_DIET_RAW=1 pytest` for complete output or export `TOKEN_DIET_RAW=1` before launching the client to bypass filtering. To uninstall, remove the corresponding hook entry from the client configuration and delete its `token-diet/tool_output.py`.
 
@@ -70,9 +80,42 @@ The skill targets coding, debugging and multi-step work. For quick chat question
 | Read less | ≤ 6 tool calls on small tasks; batched reads; capped test output |
 | Never cut quality | Always verify; edge cases; full detail for security and irreversible steps |
 
-The rule file is ~740 tokens, o200k (Chisle: ~755).
+The core rule file is ~350 tokens, o200k (1.0.0: ~740; Chisle: ~755). `references/more.md` (~230 tokens) is read only for large repos, subagents, long projects or measuring.
 
 ## Benchmark
+
+### 1.1.0: rules r3.1 vs rules r2 vs no rules (Sonnet, 3 runs each)
+
+84 runs on Claude Sonnet 5.5 (`claude-sonnet-5-5`, medium effort) with the kit in `token-diet/scripts/bench/`: 6 one-shot tasks and the 10-turn session, 3 runs per condition (an intermediate `r3` is also in the CSV). Costs are computed from the token counts at one price set (Claude Code 1-hour cache tier) because 9 rules r3.1 runs were billed through the API, whose 5-minute cache tier is cheaper; the `billing` column marks them. Raw data: [`results/r3.csv`](results/r3.csv).
+
+| Task | Condition | Billed tokens | Cost | Reply tokens | Score |
+|---|---|---:|---:|---:|---|
+| chat: list vs tuple | No rules | 20,764 | $0.0417 | 803 | 18/18 |
+| chat: list vs tuple | rules r2 | 41,126 | $0.0430 | 345 | 18/18 |
+| chat: list vs tuple | **rules r3.1** | 40,479 | $0.0403 | 314 | 18/18 |
+| chat: git merge vs rebase | No rules | 20,649 | $0.0407 | 691 | 18/18 |
+| chat: git merge vs rebase | rules r2 | 41,045 | $0.0426 | 300 | 17/18 |
+| chat: git merge vs rebase | **rules r3.1** | 40,451 | $0.0403 | 310 | 18/18 |
+| chat: Redux vs Context | No rules | 20,590 | $0.0400 | 617 | 18/18 |
+| chat: Redux vs Context | rules r2 | 40,944 | $0.0413 | 216 | 17/18 |
+| chat: Redux vs Context | **rules r3.1** | 40,412 | $0.0395 | 239 | 17/18 |
+| code: fix 7 bugs | No rules | 84,260 | $0.0706 | 448 | 3/3 pass |
+| code: fix 7 bugs | rules r2 | 107,159 | $0.0759 | 230 | 3/3 pass |
+| code: fix 7 bugs | **rules r3.1** | 109,050 | $0.0659 | 273 | 3/3 pass |
+| code: debug | No rules | 57,574 | $0.0484 | 304 | 3/3 pass |
+| code: debug | rules r2 | 85,837 | $0.0543 | 127 | 3/3 pass |
+| code: debug | **rules r3.1** | 77,827 | $0.0472 | 125 | 3/3 pass |
+| code: refactor | No rules | 56,664 | $0.0470 | 297 | 3/3 pass, 18.3 lines |
+| code: refactor | rules r2 | 63,670 | $0.0496 | 108 | 3/3 pass, 10.7 lines |
+| code: refactor | **rules r3.1** | 76,646 | $0.0507 | 151 | 3/3 pass, 12.0 lines |
+| 10-turn coding session | No rules | 633,961 | $0.2804 | 3,450 | 3/3 pass |
+| 10-turn coding session | rules r2 | 564,785 | $0.1953 | 1,469 | 3/3 pass |
+| 10-turn coding session | **rules r3.1** | 518,029 | $0.1820 | 1,384 | 3/3 pass |
+
+- Long session: −35% cost vs no rules, −7% vs rules r2, all hidden checks passed.
+- One-shot tasks: loading the skill adds a turn, so billed tokens roughly double on chat questions; cache makes the cost about even. 5 of 6 cost no more than no rules; the worst (refactor) costs +8%.
+
+### 1.0.0 and earlier
 
 40 runs, one fresh agent per run, December 2026, models Claude Haiku, Sonnet and Opus. The Turkish and German tables below use `rules r1` for the token-diet condition.
 
@@ -267,9 +310,22 @@ What this showed:
 
 - Each condition in the original cross-model benchmark ran **once**. Answer-length gaps are large and consistent; a single run can swing a few dozen tokens (Sonnet chat: 297 with v5.1, 352 with token-diet, near-identical rules).
 - **The context figure is dominated by the agent's fixed overhead (~70k)**, which drifted by ~1–2k between batches. Compare totals only within a batch: in the German batch, run side by side, token-diet and no rules are within 0.2%. The Turkish token-diet runs come from a later batch than the no-rules and Chisle runs.
-- Loading the rules costs one tool call and ~740 tokens. That is why the skill targets coding and multi-step work; for chat, a preference does the job.
+- Loading the rules costs one tool call and ~350 tokens (one extra turn). That is why the skill targets coding and multi-step work; for chat, a preference does the job.
 - The language rule is tested in Turkish and German; other languages follow the same instruction but are not benchmarked yet.
-- Raw data: [`results/benchmark.csv`](results/benchmark.csv) (also v4 and v5). The shipped rules (rules r2) are byte-identical to the ones benchmarked in the repeated runs ([`results/rules-token-diet-as-benchmarked.md`](results/rules-token-diet-as-benchmarked.md), checked in CI). The cross-model and German runs above used [rules r1](results/rules-token-diet-r1.md); v5.1 as run: [`results/rules-v5.1-as-benchmarked.md`](results/rules-v5.1-as-benchmarked.md). Re-run it: [`token-diet/scripts/bench/README.md`](token-diet/scripts/bench/README.md).
+- Raw data: [`results/benchmark.csv`](results/benchmark.csv) (also v4 and v5). The shipped rules (rules r3.1) are byte-identical to the ones benchmarked in the 1.1.0 runs ([`results/rules-r3.1-as-benchmarked.md`](results/rules-r3.1-as-benchmarked.md), checked in CI); rules r2 as benchmarked: [`results/rules-token-diet-as-benchmarked.md`](results/rules-token-diet-as-benchmarked.md). The cross-model and German runs above used [rules r1](results/rules-token-diet-r1.md); v5.1 as run: [`results/rules-v5.1-as-benchmarked.md`](results/rules-v5.1-as-benchmarked.md). Re-run it: [`token-diet/scripts/bench/README.md`](token-diet/scripts/bench/README.md).
+
+## Compress your CLAUDE.md
+
+Preview the token counts and diff first. Use `--write` to save after review. The script backs up the original to `CLAUDE.md.orig` and refuses to overwrite an existing backup.
+
+Önce token sayılarını ve değişiklikleri inceleyin. Kaydetmek için `--write` kullanın. Betik özgün dosyayı `CLAUDE.md.orig` olarak yedekler. Mevcut yedeğin üzerine yazmaz.
+
+```bash
+python token-diet/scripts/compress_md.py CLAUDE.md
+python token-diet/scripts/compress_md.py CLAUDE.md --write
+```
+
+Other files / Diğer dosyalar — `AGENTS.md`, `GEMINI.md`, `.cursorrules`, `SPEC.md`.
 
 ## Token counter
 

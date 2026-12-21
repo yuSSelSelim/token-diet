@@ -89,6 +89,8 @@ def main():
     claude = Path(os.getenv("CLAUDE_CONFIG_DIR", home / ".claude")).expanduser().resolve()
     codex = Path(os.getenv("CODEX_HOME", home / ".codex")).expanduser().resolve()
     body = (SOURCE / "SKILL.md").read_text(encoding="utf-8").split("---\n", 2)[2].lstrip()
+    for extra in sorted((SOURCE / "references").glob("*.md")):
+        body = body.rstrip() + "\n\n" + extra.read_text(encoding="utf-8")
     if "claude" in targets:
         dest = claude / "skills" / "token-diet"
         for file in SOURCE.rglob("*"):

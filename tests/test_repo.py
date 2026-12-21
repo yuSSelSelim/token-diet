@@ -86,16 +86,20 @@ def test_readme_rule_size_claim_is_current():
     with open(os.path.join(ROOT, "token-diet", "SKILL.md"), encoding="utf-8") as f:
         body = re.sub(r"^---.*?---\s*", "", f.read(), flags=re.S)
     n = len(tiktoken.get_encoding("o200k_base").encode(body))
-    m = re.search(r"The rule file is ~(\d+) tokens", readme())
+    m = re.search(r"The core rule file is ~(\d+) tokens", readme())
     assert m and abs(int(m.group(1)) - n) <= 15, f"README says ~{m and m.group(1)}, actual {n}"
 
 
-def test_shipped_rules_are_exactly_the_benchmarked_rules():
-    with open(os.path.join(ROOT, "results", "rules-token-diet-as-benchmarked.md"), encoding="utf-8") as f:
-        bench = f.read()
+def _shipped_rules():
     with open(os.path.join(ROOT, "token-diet", "SKILL.md"), encoding="utf-8") as f:
         body = re.sub(r"^---.*?---\s*", "", f.read(), flags=re.S)
-    assert body == bench, "SKILL.md changed since the benchmark: re-run it or update results/"
+    with open(os.path.join(ROOT, "token-diet", "references", "more.md"), encoding="utf-8") as f:
+        return body + "\n<!-- references/more.md -->\n" + f.read()
+
+
+def test_shipped_rules_are_exactly_the_benchmarked_rules():
+    with open(os.path.join(ROOT, "results", "rules-r3.1-as-benchmarked.md"), encoding="utf-8") as f:
+        assert _shipped_rules() == f.read(), "SKILL.md or references changed since the r3.1 benchmark"
 
 
 def test_repeats_table_and_claims_match_csv():
@@ -265,9 +269,9 @@ def test_repeated_hook_usage_and_readme():
     assert make_tables.hook_table() in readme()
 
 
-def test_first_release_uses_development_rule_labels():
+def test_release_uses_development_rule_labels():
     text = readme()
-    assert "Release v1.0.0 ships rules r2" in text
+    assert "Release v1.1.0 ships rules r3.1" in text
     assert "| | No rules | rules r2 |" in text
     assert {row["condition"] for row in make_tables.load_repeats()} == {
         "rules r1", "rules r1 (experiment)", "rules r2", "Chisle",
@@ -276,5 +280,25 @@ def test_first_release_uses_development_rule_labels():
         assert {row["condition"] for row in csv.DictReader(f)} == {"No rules", "rules r2"}
     with open(os.path.join(ROOT, "CHANGELOG.md"), encoding="utf-8") as f:
         changelog = f.read()
-    assert re.findall(r"^## (.+)$", changelog, re.M) == ["1.0.0 — ilk yayın"]
+    heads = [h for h in re.findall(r"^## (.+)$", changelog, re.M) if not h.startswith("Unreleased")]
+    assert heads == ["1.1.0", "1.0.0 — ilk yayın"]
     assert "### Geliştirme sırasında" in changelog
+
+
+def test_r3_table_and_headline_match_csv():
+    rows = make_tables.load_r3()
+    assert len(rows) == 84
+    assert {r["billing"] for r in rows} == {"api", "subscription"}
+    api = {(r["task"], r["condition"]) for r in rows if r["billing"] == "api"}
+    assert api == {(t, "rules r3.1") for t in ("tradebot", "debug", "long_session")}
+    text = readme()
+    assert make_tables.r3_table() in text
+    s = make_tables.r3_stats()
+    head = (f"10-turn coding session −{s['long_vs_none']}% cost vs no rules (−{s['long_vs_r2']}% vs 1.0.0); "
+            f"replies {s['reply_min']}–{s['reply_max']}% shorter; {s['short_cheaper']} of {s['short_total']} "
+            f"one-shot tasks cost no more than no rules (worst +{s['short_worst']}%); "
+            f"chat coverage {s['kw']['rules r3.1']}/54 (no rules {s['kw']['No rules']}/54)")
+    assert head in text, head
+    for r in rows:  # normalized cost equals the recorded bill for every subscription run
+        if r["billing"] == "subscription":
+            assert abs(make_tables.r3_cost(r) - float(r["cost_usd"])) < 1e-4

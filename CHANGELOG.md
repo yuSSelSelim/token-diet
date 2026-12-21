@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+- Rules r3.1: two-tier skill. Core `SKILL.md` ~350 tokens (was ~740) + `references/more.md` read only when needed. Decision questions name each option's key pros; "X vs Y" covers speed/memory/safety.
+- Benchmark (84 runs, `results/r3.csv`): 10-turn coding session −35% cost vs no rules (−7% vs 1.0.0); replies 39–61% shorter; 5 of 6 one-shot tasks cost no more than no rules (worst +8%); chat coverage 53/54 (no rules 54/54).
+- Shell output filter (Claude Code): flutter/dart test, gradle, jest/vitest/npm/yarn/pnpm test, go test/build, expo export/doctor. No new auto-approval.
+- `token-diet/scripts/compress_md.py`: offline, meaning-safe shrinking of CLAUDE.md / AGENTS.md (dry run by default, `.orig` backup).
+
 ## 1.0.0 — ilk yayın
 
 The first public release ships **rules r2**, the multilingual skill, the token counter, the benchmark kit and the multi-agent installer. Optional hooks shorten tool output. CI checks the published benchmark tables and verifies that the shipped rules match the tested file.

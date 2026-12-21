@@ -295,3 +295,225 @@ def test_codex_preserves_structured_result_metadata(monkeypatch):
     output = post_tool_use(completed("find .", response))
     assert json.loads(output["stopReason"]) == {**response, "output": "[truncated 3 lines]\nd\nlast"}
     assert post_tool_use(completed("find .", {"output": ["unknown"]})) == {}
+
+
+# Each sample contains passing or progress output, a failure, a project
+# location and a summary. Reuse the same diagnostics across launcher aliases.
+SAMPLES = {
+    "dart": """Resolving dependencies...
+Downloading packages...
+00:00 +0: loading test/cart_test.dart
+00:01 +1: adds an item\r00:02 +2: removes an item
+00:03 +2 -1: totals include tax [E]
+  Expected: <120>
+    Actual: <100>
+  #0      Cart.total (package:shop/cart.dart:42:9)
+  #1      main.<anonymous closure> (test/cart_test.dart:16:7)
+  #2      testWidgets (package:flutter_test/src/widget_tester.dart:190:15)
+00:04 +2 -1: Some tests failed.
+""",
+    "gradle": """Downloading https://services.gradle.org/distributions/gradle-bin.zip
+.............10%.............20%.............30%
+Starting a Gradle Daemon
+> Task :app:preBuild UP-TO-DATE
+> Task :app:testDebugUnitTest
+CartTest > emptyCart PASSED
+CartTest > totalsIncludeTax FAILED
+    java.lang.AssertionError: expected:<120> but was:<100>
+        at shop.CartTest.totalsIncludeTax(CartTest.java:42)
+        at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+3 tests completed, 1 failed
+> Task :app:testDebugUnitTest FAILED
+FAILURE: Build failed with an exception.
+BUILD FAILED in 7s
+19 actionable tasks: 3 executed, 16 up-to-date
+""",
+    "android": """Downloading https://services.gradle.org/distributions/gradle-bin.zip
+> Task :app:preBuild UP-TO-DATE
+> Task :app:mergeDebugResources
+> Task :app:compileDebugKotlin FAILED
+e: file:///work/shop/app/src/main/kotlin/Cart.kt:42:9 Unresolved reference: TaxRate
+FAILURE: Build failed with an exception.
+* What went wrong:
+Execution failed for task ':app:compileDebugKotlin'.
+BUILD FAILED in 8s
+""",
+    "jest": """> shop@1.0.0 test
+> jest
+PASS src/login.test.ts
+  ✓ shows the subtotal (2 ms)
+\x1b[31mFAIL\x1b[0m src/cart.test.ts
+  ● Cart › totals include tax
+    expect(received).toBe(expected)
+    Expected: 120
+    Received: 100
+      at total (src/cart.ts:42:9)
+      at Object.<anonymous> (src/cart.test.ts:13:7)
+      at runTest (node_modules/jest-runner/build/index.js:88:3)
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       1 failed, 8 passed, 9 total
+Time:        1.44 s
+Ran all test suites.
+""",
+    "vitest": """ RUN  v3.2.0 /work/shop
+ ✓ src/login.test.ts (8 tests) 22ms
+ ❯ src/cart.test.ts (2 tests | 1 failed) 9ms
+   ✓ Cart > shows the subtotal 1ms
+   × Cart > totals include tax 8ms
+ FAIL  src/cart.test.ts > Cart > totals include tax
+AssertionError: expected 100 to be 120
+ ❯ total src/cart.ts:42:9
+ ❯ node_modules/@vitest/runner/dist/index.js:34:8
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 9 passed (10)
+   Start at  13:04:01
+   Duration  1.24s
+""",
+    "go-test": """go: downloading example.org/store v1.2.0
+?       shop/cmd   [no test files]
+ok      shop/auth  (cached)
+=== RUN   TestEmpty
+--- PASS: TestEmpty (0.00s)
+=== RUN   TestTotal
+--- FAIL: TestTotal (0.00s)
+    cart_test.go:42: got 100, want 120
+panic: invalid tax
+shop/cart.Total()
+    /work/shop/cart.go:18 +0x2c
+    /usr/local/go/src/runtime/panic.go:785 +0x132
+FAIL    shop/cart   0.012s
+FAIL
+""",
+    "go-build": """go: downloading example.org/store v1.2.0
+go: extracting example.org/store v1.2.0
+# shop/cart
+cart/cart.go:42:16: undefined: TaxRate
+cart/cart.go:57:2: too many errors
+""",
+    "expo-export": """Starting Metro Bundler
+Android node_modules/expo-router/entry.js ▓▓▓▓░░░░ 48.8% (432/885)
+iOS Bundled 1456ms node_modules/expo-router/entry.js (885 modules)
+› Assets (45):
+assets/logo.png (120 kB)
+Android Bundling failed 314ms node_modules/expo-router/entry.js (889 modules)
+Error: Unable to resolve module ./tax from /work/shop/src/cart.ts:42:9
+    at resolve (src/cart.ts:42:9)
+    at transform (node_modules/metro/src/index.js:85:8)
+Export failed
+""",
+    "expo-doctor": """Running 17 checks on your project...
+✔ Check package.json for common issues
+✔ Check dependencies for packages that should not be installed directly
+✖ Check Expo config for common issues
+Error: Invalid icon path in app.config.ts:42:9
+    at configure (app.config.ts:42:9)
+    at check (node_modules/expo-doctor/build/index.js:31:9)
+16/17 checks passed. 1 check failed.
+1 check failed, indicating possible issues with the project.
+""",
+}
+# Expected failure, project location, summary, and an example of noise.
+SIGNALS = {
+    "dart": ("tax [E]", "shop/cart.dart:42:9", "Some tests failed.", "adds an item"),
+    "gradle": ("totalsIncludeTax FAILED", "CartTest.java:42", "BUILD FAILED in 7s", "emptyCart PASSED"),
+    "android": ("Unresolved reference", "Cart.kt:42:9", "BUILD FAILED in 8s", "mergeDebugResources"),
+    "jest": ("FAIL src/cart.test.ts", "src/cart.ts:42:9", "8 passed, 9 total", "PASS src/login"),
+    "vitest": ("AssertionError", "src/cart.ts:42:9", "9 passed (10)", "shows the subtotal"),
+    "go-test": ("--- FAIL: TestTotal", "cart.go:18", "FAIL    shop/cart", "TestEmpty"),
+    "go-build": ("undefined: TaxRate", "cart.go:42:16", "too many errors", "go: extracting"),
+    "expo-export": ("Unable to resolve", "at resolve (src/cart.ts:42:9)", "Export failed", "assets/logo.png"),
+    "expo-doctor": ("Invalid icon", "at configure (app.config.ts:42:9)", "indicating possible issues", "✔ Check"),
+}
+# Noise followed by the sole useful line in a successful run. A successful
+# Go build can legitimately be silent once downloads have been dropped.
+SUCCESS = {
+    "dart": ("00:01 +1: cart is empty\r00:02 +2: cart has items", "00:02 +2: All tests passed!"),
+    "gradle": ("> Task :app:compileJava UP-TO-DATE\nCartTest > emptyCart PASSED", "BUILD SUCCESSFUL in 4s"),
+    "android": ("> Task :app:assembleDebug", "BUILD SUCCESSFUL in 6s"),
+    "jest": ("PASS src/cart.test.ts\n  ✓ adds items (4 ms)", "Tests: 9 passed, 9 total"),
+    "vitest": (" ✓ src/cart.test.ts (9 tests) 18ms", "Tests  9 passed (9)"),
+    "go-test": ("--- PASS: TestCart (0.00s)\nok\tshop/auth (cached)", "ok\tshop/cart 0.010s"),
+    "go-build": ("go: downloading example.org/store v1.2.0", ""),
+    "expo-export": ("Starting Metro Bundler\n› Assets (12):\nassets/cart.png", "Exported: dist"),
+    "expo-doctor": ("✔ Check package.json for common issues", "17/17 checks passed. No issues detected!"),
+}
+COMMANDS = {
+    "flutter test": "dart", "dart test": "dart",
+    **{f"{exe} {task}": "gradle" for exe in ("./gradlew", "gradle") for task in ("test", "build")},
+    "./gradlew assembleDebug": "android", "gradle assembleDebug": "android",
+    **{cmd: "jest" for cmd in ("jest", "npx jest", "npm test", "yarn test", "pnpm test")},
+    "vitest": "vitest", "npx vitest run": "vitest",
+    "go test ./...": "go-test", "go build": "go-build",
+    "npx expo export": "expo-export", "expo doctor": "expo-doctor", "npx expo doctor": "expo-doctor",
+}
+
+
+@pytest.mark.parametrize("command", COMMANDS)
+def test_build_rewrite_scope(command, tmp_path, monkeypatch):
+    monkeypatch.delenv("TOKEN_DIET_RAW", raising=False)
+    monkeypatch.setenv("TOKEN_DIET_TRUSTED_ROOT", str(tmp_path))
+    request = dict(event(command), cwd=str(tmp_path))
+    output = pre_tool_use(request, "claude")["hookSpecificOutput"]
+    assert "permissionDecision" not in output
+    assert f"set -o pipefail && {command} 2>&1 | " in output["updatedInput"]["command"]
+    assert pre_tool_use(request, "codex") == {}
+    assert post_tool_use(completed(command, "a\n" * 200)) == {}
+    for tail in ("tail 10", "tail -10", "tail -n 10"):
+        combined = dict(event(f"cd project && {command} | {tail}"), cwd=str(tmp_path))
+        changed = pre_tool_use(combined, "claude")["hookSpecificOutput"]
+        assert "permissionDecision" not in changed
+        assert changed["updatedInput"]["command"].endswith(" 10")
+    for suffix in ("; id", " || id", " && id", " `id`", " $(id)", " > out", " 2>> log", " <<EOF\nx\nEOF", " | tee log"):
+        assert pre_tool_use(event(command + suffix), "claude") == {}
+    assert pre_tool_use(event("TOKEN_DIET_RAW=1 " + command), "claude") == {}
+    monkeypatch.setenv("TOKEN_DIET_RAW", "1")
+    assert pre_tool_use(request, "claude") == {}
+
+
+@pytest.mark.parametrize("shell", ["bash", "zsh"])
+@pytest.mark.parametrize("command, sample", COMMANDS.items())
+def test_build_pipeline(shell, command, sample, tmp_path, monkeypatch):
+    if os.name == "nt" or not shutil.which(shell):
+        pytest.skip("requires POSIX shell")
+    monkeypatch.delenv("TOKEN_DIET_RAW", raising=False)
+    monkeypatch.setenv("TOKEN_DIET_LINES", "60")
+    folder = tmp_path / "project"
+    folder.mkdir()
+    monkeypatch.setenv("PATH", str(folder) + os.pathsep + os.environ["PATH"])
+    exe = folder / command.split()[0]
+    exe.write_text('#!/bin/sh\ncat >&2\nexit "$STATUS"\n')
+    exe.chmod(0o755)
+    request = event(f"cd project && {command} 2>&1 | tail -n 20")
+    wrapped = pre_tool_use(request, "claude")["hookSpecificOutput"]["updatedInput"]["command"]
+
+    def run(status, data):
+        proc = subprocess.run([shell, "-c", wrapped], cwd=tmp_path, env=dict(os.environ, STATUS=str(status)),
+                              input=data, capture_output=True, text=True)
+        assert proc.returncode == status, proc.stderr
+        return proc.stdout
+
+    progress, final = SUCCESS[sample]
+    assert run(0, progress + "\n" + final + "\n").strip() == final
+    filtered = run(17, SAMPLES[sample])
+    failure, frame, summary, noise = SIGNALS[sample]
+    for expected in (failure, frame, summary):
+        assert expected in filtered
+    for dropped in (noise, "(node_modules/", "❯ node_modules/", "flutter_test/", "org.junit.", "go/src/runtime/",
+                    "Downloading", "go: downloading", "UP-TO-DATE", "▓▓", ".............", "\x1b"):
+        assert dropped not in filtered
+
+
+@pytest.mark.parametrize("profile", ["dart", "gradle", "go", "js", "expo"])
+def test_build_diagnostics_survive_tight_cap(profile):
+    data = b"error: bad value\n  at src/cart.ts:42:9\n" + b"context\n" * 100 + b"1 failed\n"
+    result = b"".join(select_lines(io.BytesIO(data), 4, profile))
+    assert result.endswith(b"error: bad value\n  at src/cart.ts:42:9\n1 failed\n")
+    assert b"context" not in result
+
+
+@pytest.mark.parametrize("command", [
+    "flutter run", "dart format .", "gradle clean", "gradle testClasses", "go run ./...", "go get",
+    "npx something jest", "expo start", "npm install", "yarn build", "pnpm dev", "jest --watch", "pytest | tail 12",
+])
+def test_runner_match_is_narrow(command):
+    assert not noisy(command)
