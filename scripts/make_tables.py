@@ -418,6 +418,54 @@ def r3_stats(rows=None):
     }
 
 
+I18N = os.path.join(ROOT, "results", "i18n.csv")
+I18N_LANGS = [("ar", "Arabic"), ("ru", "Russian"), ("zh", "Chinese"), ("es", "Spanish"), ("hi", "Hindi")]
+
+
+def load_i18n(path=I18N):
+    with open(path, encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def _i18n(rows, lang, task, cond):
+    g = [r for r in rows if r["lang"] == lang and r["task"] == task and r["condition"] == cond]
+    assert len(g) == 3, f"{lang}/{task}/{cond}: expected 3 runs, got {len(g)}"
+    return g
+
+
+def _i18n_cell(rows, lang, task):
+    a, b = (_i18n(rows, lang, task, c) for c in ("No rules", "rules r3.1"))
+    ra, rb = (sum(int(r["answer_tokens"]) for r in g) / 3 for g in (a, b))
+    ca, cb = (sum(map(r3_cost, g)) / 3 for g in (a, b))
+    if task == "listtuple":
+        q = f"{sum(int(r['judge_concepts']) for r in a)}/18 · {sum(int(r['judge_concepts']) for r in b)}/18"
+    else:
+        q = " · ".join(f"{sum(int(r['visible']) == 8 and int(r['hidden']) == 7 for r in g)}/3" for g in (a, b))
+    return f"{ra:,.0f} → **{rb:,.0f}** ({rb / ra - 1:+.0%}) | {cb / ca - 1:+.0%} | {q}"
+
+
+def i18n_table(rows=None):
+    rows = rows or load_i18n()
+    out = ["| Language | Chat reply tokens | Chat cost | Chat concepts | Code reply tokens | Code cost | Code tests |",
+           "|---|---:|---:|---|---:|---:|---|"]
+    for lang, name in I18N_LANGS:
+        out.append(f"| {name} | {_i18n_cell(rows, lang, 'listtuple')} | {_i18n_cell(rows, lang, 'tradebot')} |")
+    return "\n".join(out)
+
+
+def i18n_stats(rows=None):
+    rows = rows or load_i18n()
+    def cut(task):
+        return [1 - sum(int(r["answer_tokens"]) for r in _i18n(rows, lang, task, "rules r3.1"))
+                / sum(int(r["answer_tokens"]) for r in _i18n(rows, lang, task, "No rules")) for lang, _ in I18N_LANGS]
+    chat, code = cut("listtuple"), cut("tradebot")
+    return {"chat_min": round(100 * min(chat)), "chat_max": round(100 * max(chat)),
+            "code_min": round(100 * min(code)), "code_max": round(100 * max(code)),
+            "lang_ok": sum(int(r["lang_ok"]) for r in rows), "runs": len(rows),
+            "concepts": sum(int(r["judge_concepts"]) for r in rows
+                            if r["task"] == "listtuple" and r["condition"] == "rules r3.1")}
+
+
 if __name__ == "__main__":
     for name, t in tables().items():
         print(f"<!-- {name} -->\n{t}\n")
@@ -426,5 +474,7 @@ if __name__ == "__main__":
     print(hook_table())
     print(r3_table())
     print(r3_stats())
+    print(i18n_table())
+    print(i18n_stats())
     for t in vs_caveman_tables().values():
         print(t)

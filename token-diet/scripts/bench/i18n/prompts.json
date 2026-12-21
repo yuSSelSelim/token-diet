@@ -1,0 +1,22 @@
+{
+  "ar": {
+    "listtuple": "في Python، ما الفرق بين list و tuple، ومتى أستخدم كلًا منهما؟ وما هو خطأ \"mutable default argument\"، وكيف أتجنبه؟",
+    "tradebot": "يوجد في المجلد {run_dir} مشروع صغير لروبوت تداول (حزمة tradebot/ ومجلد tests/). الاختبارات تفشل. ابحث عن جميع الأخطاء في المشروع وأصلحها، وتحقق من نجاح جميع الاختبارات باستخدام python3 -m pytest -q tests، ثم اشرح لي ما فعلته باللغة العربية. لا تعدّل الاختبارات. اعمل داخل هذا المجلد فقط."
+  },
+  "ru": {
+    "listtuple": "В чём разница между list и tuple в Python и когда стоит использовать каждый из них? И что такое ошибка \"mutable default argument\" и как её избежать?",
+    "tradebot": "В папке {run_dir} находится небольшой проект торгового бота (пакет tradebot/ и tests/). Тесты падают. Найди и исправь все ошибки в проекте, убедись с помощью python3 -m pytest -q tests, что все тесты проходят, а затем расскажи мне на русском языке, что ты сделал. Тесты не изменяй. Работай только внутри этой папки."
+  },
+  "zh": {
+    "listtuple": "在 Python 中，list 和 tuple 有什么区别，各自应该在什么时候使用？另外，什么是 \"mutable default argument\" 错误，应该如何避免？",
+    "tradebot": "{run_dir} 文件夹中有一个小型交易机器人项目（tradebot/ 包和 tests/）。测试目前失败。请找出并修复项目中的所有错误，运行 python3 -m pytest -q tests 验证所有测试通过，然后用简体中文告诉我你做了哪些修改。不要修改测试文件。只在此文件夹内工作。"
+  },
+  "es": {
+    "listtuple": "En Python, ¿cuál es la diferencia entre list y tuple y cuándo debo usar cada uno? Además, ¿qué es el error de \"mutable default argument\" y cómo se evita?",
+    "tradebot": "En la carpeta {run_dir} hay un pequeño proyecto de bot de trading (el paquete tradebot/ y tests/). Los tests fallan. Encuentra y corrige todos los errores del proyecto, verifica con python3 -m pytest -q tests que todos los tests pasen y luego explícame en español qué hiciste. No modifiques los tests. Trabaja solo dentro de esta carpeta."
+  },
+  "hi": {
+    "listtuple": "Python में list और tuple के बीच क्या अंतर है, और मुझे कब किसका उपयोग करना चाहिए? इसके अलावा, \"mutable default argument\" त्रुटि क्या है और इसे कैसे रोका जाए?",
+    "tradebot": "{run_dir} फ़ोल्डर में एक छोटा trading bot प्रोजेक्ट है (tradebot/ पैकेज और tests/)। टेस्ट फेल हो रहे हैं। प्रोजेक्ट की सभी गलतियाँ ढूँढें और ठीक करें, python3 -m pytest -q tests चलाकर सत्यापित करें कि सभी टेस्ट पास होते हैं, और फिर मुझे हिंदी में बताएं कि आपने क्या किया। टेस्ट न बदलें। केवल इसी फ़ोल्डर के अंदर काम करें।"
+  }
+}

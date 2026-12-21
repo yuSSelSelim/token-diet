@@ -6,7 +6,8 @@ Most tokenizers are trained mostly on English, so other languages cost more: Tur
 
 - ⭐ **1.1.0, 84 runs, Claude Sonnet 5.5:** 10-turn coding session −35% cost vs no rules (−7% vs 1.0.0); replies 39–61% shorter; 5 of 6 one-shot tasks cost no more than no rules (worst +8%); chat coverage 53/54 (no rules 54/54). Every code run passed its hidden tests.
 - 🌍 Replies stay in the user's language; everything the user doesn't read (reasoning, code, commits, subagent briefs) is English.
-- ✂️ Answers 42–79% shorter than no rules (tested in Turkish and German).
+- ✂️ Answers 42–79% shorter than no rules in Turkish and German.
+- 🌐 In Arabic, Russian, Chinese, Spanish and Hindi: chat replies 53–66% shorter, code replies 24–44% shorter, 90/90 chat concepts, every code run passed, 60/60 replies in the user's language.
 - 🥊 Repeated runs (3 each): shorter than Chisle on all 5 tasks with more content covered. Single runs: shorter than [Chisle](https://github.com/JayPokale/Chisle) in 5 of 6 scenarios, 25% shorter on average.
 - ⚡ Head-to-head vs [caveman](https://github.com/JuliusBrussee/caveman) (skill only, real billed usage): shorter replies (−21–61%) and lower billed cost (−4–17%) on 7 of 7 tasks; 10-turn coding session −27% cost vs no rules and −17% vs caveman.
 - ✅ No quality loss in testing: 8/8 token-diet runs at full quality; every code run passed 8/8 visible + 7/7 hidden tests.
@@ -114,6 +115,21 @@ The core rule file is ~350 tokens, o200k (1.0.0: ~740; Chisle: ~755). `reference
 
 - Long session: −35% cost vs no rules, −7% vs rules r2, all hidden checks passed.
 - One-shot tasks: loading the skill adds a turn, so billed tokens roughly double on chat questions; cache makes the cost about even. 5 of 6 cost no more than no rules; the worst (refactor) costs +8%.
+
+### Other languages (rules r3.1 vs no rules, Sonnet, 3 runs each)
+
+60 runs: the chat question (list vs tuple) and the 7-bug code task, prompts translated in [`token-diet/scripts/bench/i18n/prompts.json`](token-diet/scripts/bench/i18n/prompts.json). Chat answers are scored by a Claude Haiku judge on the same 6 concepts ([`judge.md`](token-diet/scripts/bench/i18n/judge.md)), because keyword matching fails on translated text; code is scored by the visible and hidden tests. Cost is normalized as above. Raw data: [`results/i18n.csv`](results/i18n.csv). Quality cells: no rules · rules r3.1.
+
+| Language | Chat reply tokens | Chat cost | Chat concepts | Code reply tokens | Code cost | Code tests |
+|---|---:|---:|---|---:|---:|---|
+| Arabic | 900 → **419** (-53%) | -5% | 18/18 · 18/18 | 384 → **291** (-24%) | +18% | 3/3 · 3/3 |
+| Russian | 834 → **323** (-61%) | -4% | 18/18 · 18/18 | 370 → **246** (-33%) | +5% | 3/3 · 3/3 |
+| Chinese | 892 → **307** (-66%) | -6% | 18/18 · 18/18 | 376 → **210** (-44%) | +20% | 3/3 · 3/3 |
+| Spanish | 800 → **349** (-56%) | -2% | 17/18 · 18/18 | 353 → **249** (-29%) | -3% | 3/3 · 3/3 |
+| Hindi | 882 → **347** (-61%) | -8% | 18/18 · 18/18 | 408 → **243** (-40%) | +5% | 3/3 · 3/3 |
+
+- In Arabic, Russian, Chinese, Spanish and Hindi: chat replies 53–66% shorter, code replies 24–44% shorter, 90/90 chat concepts, every code run passed, 60/60 replies in the user's language.
+- One-shot code tasks still cost more in 4 of 5 languages (skill load turn); the long-session saving above is where the skill pays off.
 
 ### 1.0.0 and earlier
 
@@ -311,7 +327,7 @@ What this showed:
 - Each condition in the original cross-model benchmark ran **once**. Answer-length gaps are large and consistent; a single run can swing a few dozen tokens (Sonnet chat: 297 with v5.1, 352 with token-diet, near-identical rules).
 - **The context figure is dominated by the agent's fixed overhead (~70k)**, which drifted by ~1–2k between batches. Compare totals only within a batch: in the German batch, run side by side, token-diet and no rules are within 0.2%. The Turkish token-diet runs come from a later batch than the no-rules and Chisle runs.
 - Loading the rules costs one tool call and ~350 tokens (one extra turn). That is why the skill targets coding and multi-step work; for chat, a preference does the job.
-- The language rule is tested in Turkish and German; other languages follow the same instruction but are not benchmarked yet.
+- The language rule is benchmarked in Turkish, German, Arabic, Russian, Chinese, Spanish and Hindi. Chat quality in the last five is judged by a model, not by keyword matching.
 - Raw data: [`results/benchmark.csv`](results/benchmark.csv) (also v4 and v5). The shipped rules (rules r3.1) are byte-identical to the ones benchmarked in the 1.1.0 runs ([`results/rules-r3.1-as-benchmarked.md`](results/rules-r3.1-as-benchmarked.md), checked in CI); rules r2 as benchmarked: [`results/rules-token-diet-as-benchmarked.md`](results/rules-token-diet-as-benchmarked.md). The cross-model and German runs above used [rules r1](results/rules-token-diet-r1.md); v5.1 as run: [`results/rules-v5.1-as-benchmarked.md`](results/rules-v5.1-as-benchmarked.md). Re-run it: [`token-diet/scripts/bench/README.md`](token-diet/scripts/bench/README.md).
 
 ## Compress your CLAUDE.md

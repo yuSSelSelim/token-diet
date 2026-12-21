@@ -302,3 +302,17 @@ def test_r3_table_and_headline_match_csv():
     for r in rows:  # normalized cost equals the recorded bill for every subscription run
         if r["billing"] == "subscription":
             assert abs(make_tables.r3_cost(r) - float(r["cost_usd"])) < 1e-4
+
+
+def test_i18n_table_and_claims_match_csv():
+    rows = make_tables.load_i18n()
+    assert len(rows) == 60 and {r["billing"] for r in rows} == {"api"}
+    text = readme()
+    assert make_tables.i18n_table() in text
+    s = make_tables.i18n_stats()
+    line = (f"In Arabic, Russian, Chinese, Spanish and Hindi: chat replies {s['chat_min']}–{s['chat_max']}% shorter, "
+            f"code replies {s['code_min']}–{s['code_max']}% shorter, {s['concepts']}/90 chat concepts, "
+            f"every code run passed, {s['lang_ok']}/{s['runs']} replies in the user's language")
+    assert line in text
+    assert all(int(r["visible"]) == 8 and int(r["hidden"]) == 7 for r in rows if r["task"] == "tradebot")
+    assert sum(1 for r in rows if r["task"] == "tradebot" and r["condition"] == "rules r3.1") == 15
