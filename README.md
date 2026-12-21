@@ -2,6 +2,11 @@
 
 **A Claude skill that cuts token usage in any language, without cutting quality.**
 
+![token-diet demo](docs/demo.gif)
+
+Real Sonnet run from the Turkish benchmark (results/benchmark.csv); token counts with count_tokens.py, o200k.
+The GIF shows [the first repeat of this question](results/vs-caveman.csv) (`listtuple`).
+
 Most tokenizers are trained mostly on English, so other languages cost more: Turkish, German or Spanish often take 1.3–2x the tokens of the same text in English, and some languages far more. token-diet makes the agent think and work in English, read less, write only the code that is needed, and reply briefly in the user's own language.
 
 | 10-turn coding session, Sonnet 5.5, 3 runs each | No rules | caveman (skill+proxy) | **token-diet** |
