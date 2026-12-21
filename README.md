@@ -4,15 +4,18 @@
 
 Most tokenizers are trained mostly on English, so other languages cost more: Turkish, German or Spanish often take 1.3–2x the tokens of the same text in English, and some languages far more. token-diet makes the agent think and work in English, read less, write only the code that is needed, and reply briefly in the user's own language.
 
+| 10-turn coding session, Sonnet 5.5, 3 runs each | No rules | caveman (skill+proxy) | **token-diet** |
+|---|---:|---:|---:|
+| Cost per session | $0.2493 | $0.2194 | **$0.1796** |
+| vs no rules | — | −12% | **−28%** |
+| Reply tokens | 3,099 | 2,003 | **1,393** |
+| Hidden checks passed | 24/24 | 24/24 | **24/24** |
+
+- 🥇 vs [caveman](https://github.com/JuliusBrussee/caveman) with its proxy (full products, commit `c5fea1e`): cheaper on 4 of 4 coding tasks; 10-turn session −18% cost vs caveman (token-diet −28%, caveman −12% vs no rules).
 - ⭐ **1.1.0, 84 runs, Claude Sonnet 5.5:** 10-turn coding session −35% cost vs no rules (−7% vs 1.0.0); replies 39–61% shorter; 5 of 6 one-shot tasks cost no more than no rules (worst +8%); chat coverage 53/54 (no rules 54/54). Every code run passed its hidden tests.
-- 🌍 Replies stay in the user's language; everything the user doesn't read (reasoning, code, commits, subagent briefs) is English.
-- ✂️ Answers 42–79% shorter than no rules in Turkish and German.
 - 🧠 Opus 5.5: cheaper on 7 of 7 tasks, 10-turn session −39% cost. Haiku 5.5: replies shorter on every task but cost about the same (session −3%, cheaper on 2 of 7).
 - 🌐 In Arabic, Russian, Chinese, Spanish and Hindi: chat replies 53–66% shorter, code replies 24–44% shorter, 90/90 chat concepts, every code run passed, 60/60 replies in the user's language.
-- 🥊 Repeated runs (3 each): shorter than Chisle on all 5 tasks with more content covered. Single runs: shorter than [Chisle](https://github.com/JayPokale/Chisle) in 5 of 6 scenarios, 25% shorter on average.
-- 🥇 vs caveman with its proxy (full products, commit `c5fea1e`): cheaper on 4 of 4 coding tasks; 10-turn session −18% cost vs caveman (token-diet −28%, caveman −12% vs no rules).
-- ⚡ Head-to-head vs [caveman](https://github.com/JuliusBrussee/caveman) (skill only, real billed usage): shorter replies (−21–61%) and lower billed cost (−4–17%) on 7 of 7 tasks; 10-turn coding session −27% cost vs no rules and −17% vs caveman.
-- ✅ No quality loss in testing: 8/8 token-diet runs at full quality; every code run passed 8/8 visible + 7/7 hidden tests.
+- 🌍 Replies stay in the user's language; everything the user doesn't read (reasoning, code, commits, subagent briefs) is English.
 - 📏 Ships a native-vs-English token counter and the full benchmark kit, so you can re-check every claim.
 
 **Release v1.1.0 ships rules r3.1** (Yayınlanan sürüm = rules r3.1): a ~350-token core `SKILL.md` plus `references/more.md`, read only when needed. Earlier labels `rules r1` and `rules r2` (v1.0.0) are kept below as history.
@@ -157,7 +160,40 @@ The core rule file is ~350 tokens, o200k (1.0.0: ~740; Chisle: ~755). `reference
 - In Arabic, Russian, Chinese, Spanish and Hindi: chat replies 53–66% shorter, code replies 24–44% shorter, 90/90 chat concepts, every code run passed, 60/60 replies in the user's language.
 - One-shot code tasks still cost more in 4 of 5 languages (skill load turn); the long-session saving above is where the skill pays off.
 
-### 1.0.0 and earlier
+### vs caveman with its proxy (full products, Sonnet, 3 runs each)
+
+36 runs on the tool-heavy tasks: **caveman (skill+proxy)**, built from source at commit `c5fea1e`, with its cloud routing, telemetry and cache warming turned off (`CAVEMAN_OFFLINE=1`, `CAVEMAN_TELEMETRY=0`, `CAVEMAN_CACHE_WARM=0`), against **token-diet (skill+hooks)** installed with `./install.sh claude --hooks` (no trusted root), each in its own config directory. API billing; cost normalized as above. Raw data: [`results/vs-caveman-proxy.csv`](results/vs-caveman-proxy.csv).
+
+| Task | Condition | Billed tokens | Cost | Reply tokens | Score |
+|---|---|---:|---:|---:|---|
+| code: fix 7 bugs | No rules | 77,952 | $0.0629 | 458 | 3/3 pass |
+| code: fix 7 bugs | caveman (skill+proxy) | 86,903 | $0.0766 | 376 | 3/3 pass |
+| code: fix 7 bugs | **token-diet (skill+hooks)** | 103,908 | $0.0679 | 247 | 3/3 pass |
+| code: debug | No rules | 53,268 | $0.0423 | 310 | 3/3 pass |
+| code: debug | caveman (skill+proxy) | 63,259 | $0.0568 | 239 | 3/3 pass |
+| code: debug | **token-diet (skill+hooks)** | 79,382 | $0.0499 | 123 | 3/3 pass |
+| code: refactor | No rules | 52,439 | $0.0410 | 294 | 3/3 pass, 16.7 lines |
+| code: refactor | caveman (skill+proxy) | 45,899 | $0.0514 | 203 | 3/3 pass, 18.0 lines |
+| code: refactor | **token-diet (skill+hooks)** | 58,411 | $0.0454 | 133 | 3/3 pass, 12.0 lines |
+| 10-turn coding session | No rules | 554,077 | $0.2493 | 3,099 | 3/3 pass |
+| 10-turn coding session | caveman (skill+proxy) | 469,605 | $0.2194 | 2,003 | 3/3 pass |
+| 10-turn coding session | **token-diet (skill+hooks)** | 522,019 | $0.1796 | 1,393 | 3/3 pass |
+
+- vs caveman with its proxy (full products, commit `c5fea1e`): cheaper on 4 of 4 coding tasks; 10-turn session −18% cost vs caveman (token-diet −28%, caveman −12% vs no rules).
+- caveman's proxy sends fewer tokens on some tasks (it compresses tool schemas and results), but output tokens cost far more than cached input, and token-diet writes less output.
+- These test outputs are short, so our hook rarely had to cut anything; projects with long logs and builds were not tested.
+- One-shot coding tasks: both skills cost more than no rules here (skill load turn).
+
+<details>
+<summary><b>1.0.0 and earlier results</b> (Turkish/German cross-model runs, Chisle, caveman skill-only, hook pilots)</summary>
+
+
+Earlier results (1.0.0, rules r1/r2):
+
+- ✂️ Answers 42–79% shorter than no rules in Turkish and German.
+- 🥊 Repeated runs (3 each): shorter than Chisle on all 5 tasks with more content covered. Single runs: shorter than [Chisle](https://github.com/JayPokale/Chisle) in 5 of 6 scenarios, 25% shorter on average.
+- ⚡ Head-to-head vs [caveman](https://github.com/JuliusBrussee/caveman) (skill only, real billed usage): shorter replies (−21–61%) and lower billed cost (−4–17%) on 7 of 7 tasks; 10-turn coding session −27% cost vs no rules and −17% vs caveman.
+- ✅ No quality loss in testing: 8/8 token-diet runs at full quality; every code run passed 8/8 visible + 7/7 hidden tests.
 
 40 runs, one fresh agent per run, December 2026, models Claude Haiku, Sonnet and Opus. The Turkish and German tables below use `rules r1` for the token-diet condition.
 
@@ -308,30 +344,6 @@ We repeated the todo session in Claude Code with separate, resumed Sonnet sessio
 
 Token counts sum Claude Code's per-turn usage fields. Costs use the change in its cumulative list-price estimate, including cache pricing. Context growth compares the final model request of the first and last turns, including each request's output.
 
-### vs caveman with its proxy (full products, Sonnet, 3 runs each)
-
-36 runs on the tool-heavy tasks: **caveman (skill+proxy)**, built from source at commit `c5fea1e`, with its cloud routing, telemetry and cache warming turned off (`CAVEMAN_OFFLINE=1`, `CAVEMAN_TELEMETRY=0`, `CAVEMAN_CACHE_WARM=0`), against **token-diet (skill+hooks)** installed with `./install.sh claude --hooks` (no trusted root), each in its own config directory. API billing; cost normalized as above. Raw data: [`results/vs-caveman-proxy.csv`](results/vs-caveman-proxy.csv).
-
-| Task | Condition | Billed tokens | Cost | Reply tokens | Score |
-|---|---|---:|---:|---:|---|
-| code: fix 7 bugs | No rules | 77,952 | $0.0629 | 458 | 3/3 pass |
-| code: fix 7 bugs | caveman (skill+proxy) | 86,903 | $0.0766 | 376 | 3/3 pass |
-| code: fix 7 bugs | **token-diet (skill+hooks)** | 103,908 | $0.0679 | 247 | 3/3 pass |
-| code: debug | No rules | 53,268 | $0.0423 | 310 | 3/3 pass |
-| code: debug | caveman (skill+proxy) | 63,259 | $0.0568 | 239 | 3/3 pass |
-| code: debug | **token-diet (skill+hooks)** | 79,382 | $0.0499 | 123 | 3/3 pass |
-| code: refactor | No rules | 52,439 | $0.0410 | 294 | 3/3 pass, 16.7 lines |
-| code: refactor | caveman (skill+proxy) | 45,899 | $0.0514 | 203 | 3/3 pass, 18.0 lines |
-| code: refactor | **token-diet (skill+hooks)** | 58,411 | $0.0454 | 133 | 3/3 pass, 12.0 lines |
-| 10-turn coding session | No rules | 554,077 | $0.2493 | 3,099 | 3/3 pass |
-| 10-turn coding session | caveman (skill+proxy) | 469,605 | $0.2194 | 2,003 | 3/3 pass |
-| 10-turn coding session | **token-diet (skill+hooks)** | 522,019 | $0.1796 | 1,393 | 3/3 pass |
-
-- vs caveman with its proxy (full products, commit `c5fea1e`): cheaper on 4 of 4 coding tasks; 10-turn session −18% cost vs caveman (token-diet −28%, caveman −12% vs no rules).
-- caveman's proxy sends fewer tokens on some tasks (it compresses tool schemas and results), but output tokens cost far more than cached input, and token-diet writes less output.
-- These test outputs are short, so our hook rarely had to cut anything; projects with long logs and builds were not tested.
-- One-shot coding tasks: both skills cost more than no rules here (skill load turn).
-
 ### vs caveman (skill only, real billed usage, Sonnet)
 
 Head-to-head comparison of **No rules**, [caveman](https://github.com/JuliusBrussee/caveman) **skill only** (`skills/caveman/SKILL.md`, commit `c5fea1e`, ~1,086 tokens o200k; no proxy, no hooks) and **token-diet (rules r2)** (~738 tokens o200k) on Claude Sonnet 5.5 (`claude-sonnet-5-5`, medium effort). 57 runs in total: all 6 tasks in `token-diet/scripts/bench/` × 3 runs each + the 10-turn resumed long session (`results/long-session-steps.txt`) × 1 run per condition, run side by side in batches of 3 in isolated Claude Code sessions (`--setting-sources ""`, `--strict-mcp-config`).
@@ -372,8 +384,11 @@ What this showed:
   - On `redux` chat, `token-diet` covered 15/18 concepts vs 18/18 for caveman (total chat coverage: 51/54 vs 52/54 for caveman and 54/54 for no rules).
 - Raw data: [`results/vs-caveman.csv`](results/vs-caveman.csv).
 
+</details>
+
 ### Honest notes
 
+- The tasks, scorers and harness are ours, the tasks are small and most conditions ran 3 times. Treat the numbers as evidence, not proof: the kit is in `token-diet/scripts/bench/` so anyone can re-run it, and independent results are welcome as issues.
 - Each condition in the original cross-model benchmark ran **once**. Answer-length gaps are large and consistent; a single run can swing a few dozen tokens (Sonnet chat: 297 with v5.1, 352 with token-diet, near-identical rules).
 - **The context figure is dominated by the agent's fixed overhead (~70k)**, which drifted by ~1–2k between batches. Compare totals only within a batch: in the German batch, run side by side, token-diet and no rules are within 0.2%. The Turkish token-diet runs come from a later batch than the no-rules and Chisle runs.
 - Loading the rules costs one tool call and ~350 tokens (one extra turn). That is why the skill targets coding and multi-step work; for chat, a preference does the job.

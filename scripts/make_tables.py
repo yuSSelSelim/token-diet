@@ -558,6 +558,25 @@ def proxy_stats(rows=None):
             "wins": sum(cost[t, diet] < cost[t, cav] for t, _ in PROXY_TASKS)}
 
 
+def hero_table(rows=None):
+    rows = rows or load_proxy()
+    g = {c: _pg(rows, "long_session", c) for c in PROXY_CONDS}
+    cost = {c: sum(map(r3_cost, v)) / 3 for c, v in g.items()}
+    base = cost["No rules"]
+
+    def cells(fn):
+        a, b, c = (fn(c) for c in PROXY_CONDS)
+        return f"| {a} | {b} | **{c}** |"
+    return "\n".join([
+        "| 10-turn coding session, Sonnet 5.5, 3 runs each | No rules | caveman (skill+proxy) | **token-diet** |",
+        "|---|---:|---:|---:|",
+        "| Cost per session " + cells(lambda c: f"${cost[c]:.4f}"),
+        "| vs no rules " + cells(lambda c: "—" if c == "No rules" else f"−{round(100 * (1 - cost[c] / base))}%"),
+        "| Reply tokens " + cells(lambda c: f"{sum(int(r['answer_tokens']) for r in g[c]) / 3:,.0f}"),
+        "| Hidden checks passed " + cells(lambda c: f"{sum(int(r['hidden']) for r in g[c])}/24"),
+    ])
+
+
 if __name__ == "__main__":
     for name, t in tables().items():
         print(f"<!-- {name} -->\n{t}\n")

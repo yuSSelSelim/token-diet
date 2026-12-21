@@ -346,3 +346,7 @@ def test_proxy_table_and_claims_match_csv():
     s = make_tables.proxy_stats()
     assert (f"cheaper on {s['wins']} of 4 coding tasks; 10-turn session −{s['diet_vs_cav']}% cost vs caveman "
             f"(token-diet −{s['diet_vs_none']}%, caveman −{s['cav_vs_none']}% vs no rules)") in text
+
+
+def test_hero_table_is_current():
+    assert make_tables.hero_table() in readme()
