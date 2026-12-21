@@ -218,6 +218,9 @@ def save(path, backup, original, updated):
 
 
 def main(argv=None):
+    for stream in (sys.stdout, sys.stderr):  # Windows consoles default to a legacy code page
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("file", type=Path, nargs="?", default=Path("CLAUDE.md"))
     parser.add_argument("--write", action="store_true", help="back up to FILE.orig, then replace FILE")
