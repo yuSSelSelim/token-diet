@@ -1,0 +1,280 @@
+import csv
+import os
+import re
+import zipfile
+
+import build_skill
+import make_tables
+from conftest import ROOT
+
+
+def readme():
+    with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as f:
+        return f.read()
+
+
+def test_readme_tables_match_csv():
+    text = readme()
+    for name, table in make_tables.tables().items():
+        assert table in text, f"README {name} table is out of date: run scripts/make_tables.py"
+
+
+def test_csv_is_complete():
+    data = make_tables.load()
+    assert len(data) == 40
+    for lang, conds in make_tables.CONDS.items():
+        for m, t in make_tables.scenarios(lang):
+            for c in conds:
+                r = data[(lang, m, c, t)]
+                assert int(r["toplam_token"]) > 0 and int(r["cevap_token"]) > 0 and int(r["arac_cagrisi"]) > 0
+
+
+def test_readme_claims_match_csv():
+    s = make_tables.stats()
+    text = readme()
+    assert f"Answers {s['cut_min']}–{s['cut_max']}% shorter than no rules" in text
+    assert f"in {s['chisle_wins']} of {s['chisle_n']} scenarios, {s['chisle_avg']}% shorter on average" in text
+    assert f"{s['final_full_quality']}/{s['final_runs']} token-diet runs at full quality" in text
+    assert s["final_full_quality"] == s["final_runs"]
+    data = make_tables.load()
+    assert all(r["kalite"] == "8/8 + 7/7" for k, r in data.items() if k[3] == "Kod")
+    assert "every code run passed 8/8 visible + 7/7 hidden" in text
+    assert f"{len(data)} runs, one fresh agent per run" in text
+
+
+def test_readme_noise_example_matches_csv():
+    data = make_tables.load()
+    a = data[("tr", "Sonnet", "v5.1", "Sohbet")]["cevap_token"]
+    b = data[("tr", "Sonnet", "token-diet", "Sohbet")]["cevap_token"]
+    assert f"Sonnet chat: {a} with v5.1, {b} with token-diet" in readme()
+
+
+def test_german_totals_claim():
+    data = make_tables.load()
+    for t in make_tables.TASK:
+        base = int(data[("de", "Sonnet", "Kuralsız", t)]["toplam_token"])
+        diet = int(data[("de", "Sonnet", "token-diet", t)]["toplam_token"])
+        assert abs(diet / base - 1) <= 0.002
+    assert "within 0.2%" in readme()
+
+
+def test_relative_links_exist():
+    for target in re.findall(r"\]\(((?!https?://|#|\.\./)[^)]+)\)", readme()):
+        assert os.path.exists(os.path.join(ROOT, target)), target
+
+
+def test_build_produces_valid_skill_zip(tmp_path):
+    out = build_skill.build(str(tmp_path))
+    with zipfile.ZipFile(out) as z:
+        names = z.namelist()
+        assert z.testzip() is None
+    assert "token-diet/SKILL.md" in names
+    assert "token-diet/hooks/tool_output.py" in names
+    assert "token-diet/scripts/count_tokens.py" in names
+    assert not any("__pycache__" in n or n.endswith(".pyc") for n in names)
+    assert all(n.startswith("token-diet/") for n in names)
+
+
+def test_license_and_notices_present():
+    for f in ("LICENSE", "THIRD_PARTY_NOTICES.md", "CHANGELOG.md"):
+        assert os.path.isfile(os.path.join(ROOT, f)), f
+
+
+def test_readme_rule_size_claim_is_current():
+    import pytest
+    tiktoken = pytest.importorskip("tiktoken")
+    with open(os.path.join(ROOT, "token-diet", "SKILL.md"), encoding="utf-8") as f:
+        body = re.sub(r"^---.*?---\s*", "", f.read(), flags=re.S)
+    n = len(tiktoken.get_encoding("o200k_base").encode(body))
+    m = re.search(r"The rule file is ~(\d+) tokens", readme())
+    assert m and abs(int(m.group(1)) - n) <= 15, f"README says ~{m and m.group(1)}, actual {n}"
+
+
+def test_shipped_rules_are_exactly_the_benchmarked_rules():
+    with open(os.path.join(ROOT, "results", "rules-token-diet-as-benchmarked.md"), encoding="utf-8") as f:
+        bench = f.read()
+    with open(os.path.join(ROOT, "token-diet", "SKILL.md"), encoding="utf-8") as f:
+        body = re.sub(r"^---.*?---\s*", "", f.read(), flags=re.S)
+    assert body == bench, "SKILL.md changed since the benchmark: re-run it or update results/"
+
+
+def test_repeats_table_and_claims_match_csv():
+    text = readme()
+    assert make_tables.repeats_table() in text, "run scripts/make_tables.py and update README"
+    s = make_tables.repeats_stats()
+    assert s["runs"] == 54 and f"{s['runs']} runs in total" in text
+    assert s["wins"] == s["tasks"] == 5
+    assert f"shorter than Chisle on {s['wins']} of {s['tasks']} tasks" in text
+    assert f"{s['kw_new']}/54 chat concepts vs {s['kw_chisle']}/54 (rules r1: {s['kw_old']}/54)" in text
+    assert s["kw_new"] > s["kw_chisle"] and s["kw_new"] >= s["kw_old"]
+    assert f"dropped content ({s['kw_exp']}/54)" in text
+    assert f"{s['lines_exp']} → {s['lines_new']} non-blank lines (Chisle {s['lines_chisle']})" in text
+
+
+def test_repeats_quality_is_perfect_for_shipped_code_runs():
+    rows = make_tables.load_repeats()
+    for task, visible in make_tables.VISIBLE.items():
+        g = [r for r in rows if r["task"] == task and r["condition"] == make_tables.SHIPPED]
+        assert len(g) == 3 and all(int(r["visible"]) == visible and int(r["hidden"]) == 5 for r in g)
+
+
+def test_repeats_totals_claim():
+    rows = make_tables.load_repeats()
+    totals = [int(r["total_tokens"]) for r in rows if r["total_tokens"]]
+    assert 74000 <= min(totals) and max(totals) <= 76999
+    for task, _ in make_tables.R_TASKS:
+        a = [int(r["total_tokens"]) for r in rows if r["task"] == task and r["condition"] == make_tables.SHIPPED]
+        b = [int(r["total_tokens"]) for r in rows
+             if r["task"] == task and r["condition"] == "Chisle" and r["total_tokens"]]
+        if a and b:
+            assert abs((sum(a) / len(a)) / (sum(b) / len(b)) - 1) < 0.02
+    assert "sat at 74–76k for every condition" in readme() and "no total-token claim is made" in readme()
+
+
+def test_experiment_differs_from_r1_only_in_concept_line():
+    def lines(path):
+        with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+            return f.read().splitlines()
+    old = lines("results/rules-token-diet-r1.md")
+    exp = lines("results/rules-token-diet-r1-experiment.md")
+    diff = [(a, b) for a, b in zip(old, exp) if a != b]
+    assert len(old) == len(exp) and len(diff) == 1
+    assert diff[0][0].startswith("- Concept questions:")
+
+
+def test_long_session_claims_match_csv():
+    s = make_tables.long_stats()
+    b, d = s["No rules"], s[make_tables.SHIPPED]
+    cut = round((1 - d["answers"] / b["answers"]) * 100)
+    growth = round((d["growth"] / b["growth"] - 1) * 100)
+    text = readme()
+    assert f"| {b['answers']:,} | **{d['answers']:,}** (−{cut}%) |" in text
+    assert f"| {b['growth']:,} | {d['growth']:,} ({growth:+d}%) |" in text
+    assert f"| Tool calls | {b['calls']} | {d['calls']} |" in text
+    assert f"Replies stay {cut}% shorter" in text
+    assert abs(growth) <= 5, "README says context grew about the same"
+
+
+def test_hook_session_claims_match_usage_csv():
+    with open(os.path.join(ROOT, "results", "long-session-hooks.csv"), encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    fields = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")
+    table = []
+    for condition in ("base", "diet"):
+        for run in ("pilot", "rerun"):
+            data = [r for r in rows if r["run"] == run and r["condition"] == condition]
+            assert [int(r["turn"]) for r in data] == list(range(1, 11))
+            assert data[-1]["hidden_passed"] == "8"
+            if run == "pilot":
+                assert any(int(r["permission_denials"]) for r in data)
+                continue
+            assert bool(sum(int(r["hook_calls"]) for r in data)) == (condition == "diet")
+            assert all(int(r["rewrites"]) == 0 for r in data)
+            growth = int(data[-1]["context_tokens"]) - int(data[0]["context_tokens"])
+            billed = sum(int(r[field]) for r in data for field in fields)
+            cost = sum(float(r["list_cost_usd"]) for r in data)
+            table.append([f"{growth:,}", f"{billed:,}", f"{cost:.4f}", data[-1]["hidden_passed"]])
+    text = readme()
+    labels = ("Context growth", "Billed tokens including cache reads and writes",
+              "Estimated list cost (USD)", "Hidden checks passed")
+    for i, label in enumerate(labels):
+        assert f"| {label} | {table[0][i]} | {table[1][i]} |" in text
+    assert "The hook made no rewrites in the rerun" in text
+
+
+def test_vs_caveman_csv_is_complete():
+    rows = make_tables.load_vs_caveman()
+    assert len(rows) == 57
+    for task, _, expected_n in make_tables.VC_TASKS:
+        for cond in make_tables.VC_CONDS:
+            g = [r for r in rows if r["task"] == task and r["condition"] == cond]
+            assert len(g) == expected_n, (task, cond, len(g))
+            for r in g:
+                parts = (
+                    int(r["input_tokens"])
+                    + int(r["cache_creation_tokens"])
+                    + int(r["cache_read_tokens"])
+                    + int(r["output_tokens"])
+                )
+                assert int(r["billed_tokens"]) == parts
+                assert int(r["answer_tokens"]) > 0 and float(r["cost_usd"]) > 0
+                assert int(r["api_calls"]) >= 1
+                if task in make_tables.VC_CODE_TESTS:
+                    vis, hid = make_tables.VC_CODE_TESTS[task]
+                    assert int(r["visible"]) == vis and int(r["hidden"]) == hid
+                elif task == "long_session":
+                    assert int(r["turns"]) == 10 and int(r["hidden"]) == 8
+                else:
+                    assert 0 <= int(r["keywords"]) <= 6
+
+
+def test_vs_caveman_tables_and_claims_match_csv():
+    text = readme()
+    tbls = make_tables.vs_caveman_tables()
+    assert tbls["reply"] in text, "README vs-caveman reply table is out of date"
+    assert tbls["cost"] in text, "README vs-caveman cost table is out of date"
+    s = make_tables.vs_caveman_stats()
+    assert s["runs"] == 57 and f"{s['runs']} runs in total" in text
+    assert s["reply_wins_cv"] == s["tasks"] == 7
+    assert s["cost_wins_cv"] == s["tasks"] == 7
+    assert (
+        f"shorter replies (−{s['reply_cut_cv_min']}–{s['reply_cut_cv_max']}%) "
+        f"and lower billed cost (−{s['cost_cut_cv_min']}–{s['cost_cut_cv_max']}%) "
+        f"on {s['reply_wins_cv']} of {s['tasks']} tasks"
+    ) in text
+    assert f"{s['reply_cut_nr_min']}–{s['reply_cut_nr_max']}% shorter than no rules" in text
+    assert (
+        f"cut real billed cost by {s['long_cost_cut_nr']}% vs no rules "
+        f"(${s['long_cost_td']:.4f} vs ${s['long_cost_nr']:.4f}) "
+        f"and {s['long_cost_cut_cv']}% vs caveman (${s['long_cost_cv']:.4f})"
+    ) in text
+    assert (
+        f"cutting billed output tokens by {s['long_out_cut_nr']}% vs no rules "
+        f"and {s['long_out_cut_cv']}% vs caveman"
+    ) in text
+    assert (
+        f"({s['ref_lines_td']} non-blank lines vs {s['ref_lines_cv']} for caveman "
+        f"and {s['ref_lines_nr']} for no rules)"
+    ) in text
+    assert (
+        f"{s['redux_kw_td']}/18 concepts vs {s['redux_kw_cv']}/18 for caveman "
+        f"(total chat coverage: {s['kw_td']}/54 vs {s['kw_cv']}/54 for caveman "
+        f"and {s['kw_nr']}/54 for no rules)"
+    ) in text
+
+
+def test_repeated_hook_usage_and_readme():
+    with open(make_tables.HOOK_RUNS, encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) == 60
+    assert {r["model"] for r in rows} == {"claude-sonnet-5-5"}
+    fields = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")
+    for row in rows:
+        parts = [int(row[k]) for k in fields]
+        assert min(parts) >= 0 and sum(parts) == int(row["billed_tokens"])
+        assert float(row["list_cost_usd"]) > 0
+        assert int(row["rewrite_denials"]) <= min(int(row["rewrites"]), int(row["permission_denials"]))
+        assert 0 <= int(row["hook_approvals"]) <= int(row["rewrites"]) <= int(row["hook_calls"])
+        if row["condition"] == "base":
+            assert int(row["hook_calls"]) == 0
+        if row["turn"] == "10":
+            assert int(row["visible_passed"]) >= 2
+            assert int(row["hidden_passed"]) == 8
+    sessions = make_tables.hook_sessions()
+    assert all(run["rewrites"] > 0 and run["blocked"] == 0 for run in sessions["diet"])
+    assert make_tables.hook_table() in readme()
+
+
+def test_first_release_uses_development_rule_labels():
+    text = readme()
+    assert "Release v1.0.0 ships rules r2" in text
+    assert "| | No rules | rules r2 |" in text
+    assert {row["condition"] for row in make_tables.load_repeats()} == {
+        "rules r1", "rules r1 (experiment)", "rules r2", "Chisle",
+    }
+    with open(make_tables.LONG, encoding="utf-8", newline="") as f:
+        assert {row["condition"] for row in csv.DictReader(f)} == {"No rules", "rules r2"}
+    with open(os.path.join(ROOT, "CHANGELOG.md"), encoding="utf-8") as f:
+        changelog = f.read()
+    assert re.findall(r"^## (.+)$", changelog, re.M) == ["1.0.0 — ilk yayın"]
+    assert "### Geliştirme sırasında" in changelog

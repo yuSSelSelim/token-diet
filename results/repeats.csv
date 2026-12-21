@@ -1,0 +1,55 @@
+task,condition,rep,answer_tokens,total_tokens,tool_calls,keywords,visible,hidden,code_lines
+listtuple,rules r1,1,273,,,6,,,
+listtuple,rules r1,2,307,,,6,,,
+listtuple,rules r1,3,341,,,6,,,
+listtuple,rules r1 (experiment),1,354,74143,2,6,,,
+listtuple,rules r1 (experiment),2,379,74205,2,6,,,
+listtuple,rules r1 (experiment),3,327,74139,2,6,,,
+listtuple,Chisle,1,369,,,6,,,
+listtuple,Chisle,2,367,74979,2,6,,,
+listtuple,Chisle,3,334,,,6,,,
+gitmerge,rules r1,1,338,,,6,,,
+gitmerge,rules r1,2,269,,,5,,,
+gitmerge,rules r1,3,392,,,6,,,
+gitmerge,rules r1 (experiment),1,259,74000,2,5,,,
+gitmerge,rules r1 (experiment),2,285,74037,2,5,,,
+gitmerge,rules r1 (experiment),3,286,74068,2,4,,,
+gitmerge,Chisle,1,260,,,5,,,
+gitmerge,Chisle,2,384,,,5,,,
+gitmerge,Chisle,3,312,74997,2,5,,,
+redux,rules r1,1,194,,,6,,,
+redux,rules r1,2,254,,,5,,,
+redux,rules r1,3,231,,,6,,,
+redux,rules r1 (experiment),1,225,74069,2,6,,,
+redux,rules r1 (experiment),2,241,74022,2,6,,,
+redux,rules r1 (experiment),3,239,74063,2,5,,,
+redux,Chisle,1,219,,,5,,,
+redux,Chisle,2,241,,,4,,,
+redux,Chisle,3,270,,,5,,,
+debug,rules r1 (experiment),1,122,75562,4,,6,5,
+debug,rules r1 (experiment),2,82,75657,7,,6,5,
+debug,rules r1 (experiment),3,105,75097,4,,6,5,
+debug,Chisle,1,155,74716,4,,6,5,
+debug,Chisle,2,209,75810,4,,6,5,
+debug,Chisle,3,144,74908,3,,6,5,
+refactor,rules r1 (experiment),1,83,74738,3,,4,5,12
+refactor,rules r1 (experiment),2,81,74800,3,,4,5,14
+refactor,rules r1 (experiment),3,111,75423,4,,4,5,18
+refactor,Chisle,1,142,74859,4,,4,5,11
+refactor,Chisle,2,140,74670,3,,4,5,13
+refactor,Chisle,3,120,74926,3,,4,5,11
+listtuple,rules r2,1,295,75252,2,6,,,
+listtuple,rules r2,2,316,75395,2,6,,,
+listtuple,rules r2,3,348,75386,2,6,,,
+gitmerge,rules r2,1,320,75330,2,6,,,
+gitmerge,rules r2,2,248,75258,2,6,,,
+gitmerge,rules r2,3,259,75254,2,6,,,
+redux,rules r2,1,231,75238,2,6,,,
+redux,rules r2,2,239,75273,2,6,,,
+redux,rules r2,3,231,75246,2,5,,,
+debug,rules r2,1,119,76454,4,,6,5,
+debug,rules r2,2,85,75956,4,,6,5,
+debug,rules r2,3,112,75830,4,,6,5,
+refactor,rules r2,1,94,75946,4,,4,5,11
+refactor,rules r2,2,76,76192,5,,4,5,14
+refactor,rules r2,3,100,75947,4,,4,5,11

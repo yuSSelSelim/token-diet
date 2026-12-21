@@ -1,0 +1,21 @@
+condition,turn,answer_tokens,context_tokens,tool_calls
+No rules,1,315,75912,3
+No rules,2,81,78701,1
+No rules,3,153,82018,1
+No rules,4,124,85134,1
+No rules,5,347,88109,1
+No rules,6,78,90959,1
+No rules,7,140,94125,1
+No rules,8,105,97364,1
+No rules,9,95,100191,1
+No rules,10,139,103822,1
+rules r2,1,265,77449,5
+rules r2,2,78,80375,3
+rules r2,3,103,83612,2
+rules r2,4,44,86415,2
+rules r2,5,171,89145,1
+rules r2,6,73,92179,2
+rules r2,7,90,95373,2
+rules r2,8,79,98329,2
+rules r2,9,55,101251,2
+rules r2,10,55,104501,2

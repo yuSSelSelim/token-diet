@@ -1,0 +1,58 @@
+task,condition,rep,turns,model,answer_tokens,input_tokens,cache_creation_tokens,cache_read_tokens,output_tokens,billed_tokens,cost_usd,api_calls,tool_calls,keywords,visible,hidden,code_lines
+listtuple,No rules,1,1,claude-sonnet-5-5,743,2,6971,12538,1193,20704,0.041072,1,0,6,,,
+listtuple,No rules,2,1,claude-sonnet-5-5,846,2,6971,12538,1324,20835,0.042382,1,0,6,,,
+listtuple,No rules,3,1,claude-sonnet-5-5,974,2,6971,12538,1531,21042,0.044452,1,0,6,,,
+listtuple,caveman,1,1,claude-sonnet-5-5,492,4,9056,32125,854,42039,0.047984,2,1,6,,,
+listtuple,caveman,2,1,claude-sonnet-5-5,539,4,9056,32125,948,42133,0.048925,2,1,6,,,
+listtuple,caveman,3,1,claude-sonnet-5-5,479,4,9056,32125,880,42065,0.048245,2,1,6,,,
+listtuple,token-diet,1,1,claude-sonnet-5-5,342,4,8393,32119,621,41137,0.043002,2,1,6,,,
+listtuple,token-diet,2,1,claude-sonnet-5-5,376,4,8393,32119,682,41198,0.043612,2,1,6,,,
+listtuple,token-diet,3,1,claude-sonnet-5-5,331,4,8393,32119,610,41126,0.042892,2,1,6,,,
+gitmerge,No rules,1,1,claude-sonnet-5-5,596,2,6948,12538,992,20480,0.038970,1,0,6,,,
+gitmerge,No rules,2,1,claude-sonnet-5-5,711,2,6948,12538,1195,20683,0.041000,1,0,6,,,
+gitmerge,No rules,3,1,claude-sonnet-5-5,794,2,6948,12538,1285,20773,0.041900,1,0,6,,,
+gitmerge,caveman,1,1,claude-sonnet-5-5,336,4,9033,32102,657,41796,0.045920,2,1,6,,,
+gitmerge,caveman,2,1,claude-sonnet-5-5,392,4,9033,32102,724,41863,0.046590,2,1,5,,,
+gitmerge,caveman,3,1,claude-sonnet-5-5,365,4,9033,32102,663,41802,0.045980,2,1,5,,,
+gitmerge,token-diet,1,1,claude-sonnet-5-5,259,4,8370,32096,549,41019,0.042188,2,1,6,,,
+gitmerge,token-diet,2,1,claude-sonnet-5-5,296,4,8370,32096,574,41044,0.042438,2,1,6,,,
+gitmerge,token-diet,3,1,claude-sonnet-5-5,271,4,8370,32096,548,41018,0.042178,2,1,6,,,
+redux,No rules,1,1,claude-sonnet-5-5,501,2,6966,12538,920,20426,0.038322,1,0,6,,,
+redux,No rules,2,1,claude-sonnet-5-5,535,2,6966,12538,951,20457,0.038632,1,0,6,,,
+redux,No rules,3,1,claude-sonnet-5-5,609,2,6966,12538,1090,20596,0.040022,1,0,6,,,
+redux,caveman,1,1,claude-sonnet-5-5,307,4,9051,32120,609,41784,0.045514,2,1,6,,,
+redux,caveman,2,1,claude-sonnet-5-5,309,4,9051,32120,611,41786,0.045534,2,1,6,,,
+redux,caveman,3,1,claude-sonnet-5-5,327,4,9051,32120,653,41828,0.045954,2,1,6,,,
+redux,token-diet,1,1,claude-sonnet-5-5,143,4,8388,32114,342,40848,0.040191,2,1,5,,,
+redux,token-diet,2,1,claude-sonnet-5-5,214,4,8388,32114,469,40975,0.041461,2,1,4,,,
+redux,token-diet,3,1,claude-sonnet-5-5,174,4,8388,32114,399,40905,0.040761,2,1,6,,,
+tradebot,No rules,1,1,claude-sonnet-5-5,394,8,11293,71333,1742,84376,0.069741,4,3,,8,7,
+tradebot,No rules,2,1,claude-sonnet-5-5,529,10,12239,95401,2716,110366,0.085676,5,4,,8,7,
+tradebot,No rules,3,1,claude-sonnet-5-5,495,8,11316,71333,1929,84586,0.071703,4,3,,8,7,
+tradebot,caveman,1,1,claude-sonnet-5-5,334,8,13431,80158,1704,95301,0.078796,4,4,,8,7,
+tradebot,caveman,2,1,claude-sonnet-5-5,384,8,13351,80090,1733,95182,0.078759,4,4,,8,7,
+tradebot,caveman,3,1,claude-sonnet-5-5,354,8,13282,80090,1603,94983,0.077183,4,4,,8,7,
+tradebot,token-diet,1,1,claude-sonnet-5-5,273,10,12942,102022,2179,117153,0.083780,5,10,,8,7,
+tradebot,token-diet,2,1,claude-sonnet-5-5,233,8,11682,76669,1384,89743,0.068251,4,3,,8,7,
+tradebot,token-diet,3,1,claude-sonnet-5-5,274,8,11721,76669,1505,89903,0.069617,4,3,,8,7,
+debug,No rules,1,1,claude-sonnet-5-5,302,6,8355,48131,969,57461,0.047935,3,2,,6,5,
+debug,No rules,2,1,claude-sonnet-5-5,281,6,8346,48118,929,57399,0.047498,3,2,,6,5,
+debug,No rules,3,1,claude-sonnet-5-5,327,6,8337,48121,994,57458,0.048112,3,2,,6,5,
+debug,caveman,1,1,claude-sonnet-5-5,238,6,10525,54848,973,66352,0.057327,3,3,,6,5,
+debug,caveman,2,1,claude-sonnet-5-5,228,6,10456,54848,894,66204,0.056261,3,3,,6,5,
+debug,caveman,3,1,claude-sonnet-5-5,223,6,10468,54843,887,66204,0.056238,3,3,,6,5,
+debug,token-diet,1,1,claude-sonnet-5-5,118,8,9876,75286,745,85915,0.054499,4,3,,6,5,
+debug,token-diet,2,1,claude-sonnet-5-5,125,8,9876,75286,744,85914,0.054489,4,3,,6,5,
+debug,token-diet,3,1,claude-sonnet-5-5,115,8,9673,75289,801,85771,0.054247,4,4,,6,5,
+refactor,No rules,1,1,claude-sonnet-5-5,268,6,7925,47660,944,56535,0.045918,3,2,,4,5,16
+refactor,No rules,2,1,claude-sonnet-5-5,264,6,7927,47641,939,56513,0.045874,3,2,,4,5,17
+refactor,No rules,3,1,claude-sonnet-5-5,283,6,7893,47641,945,56485,0.045798,3,2,,4,5,14
+refactor,caveman,1,1,claude-sonnet-5-5,234,6,10351,54512,1053,65922,0.057397,3,5,,4,5,17
+refactor,caveman,2,1,claude-sonnet-5-5,273,6,10344,54512,1159,66021,0.058429,3,5,,4,5,18
+refactor,caveman,3,1,claude-sonnet-5-5,298,8,11203,77411,1535,90157,0.067919,4,6,,4,5,17
+refactor,token-diet,1,1,claude-sonnet-5-5,129,10,10110,98222,1317,109659,0.063452,5,6,,4,5,11
+refactor,token-diet,2,1,claude-sonnet-5-5,97,8,9715,74919,725,85367,0.053618,4,4,,4,5,11
+refactor,token-diet,3,1,claude-sonnet-5-5,90,6,9454,53847,683,63990,0.050043,3,4,,4,5,11
+long_session,No rules,1,10,claude-sonnet-5-5,3093,60,20987,520671,11465,553183,0.250785,21,12,,16,8,
+long_session,caveman,1,10,claude-sonnet-5-5,1780,60,20369,546316,8581,575326,0.222038,21,13,,21,8,
+long_session,token-diet,1,10,claude-sonnet-5-5,1398,60,17362,521404,6196,545022,0.183668,21,13,,10,8,

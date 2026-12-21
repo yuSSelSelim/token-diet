@@ -1,0 +1,41 @@
+dil,model,kosul,gorev,toplam_token,arac_cagrisi,cevap_token,kalite
+tr,Haiku,Kuralsız,Sohbet,73810,1,1016,5/6
+tr,Haiku,Kuralsız,Kod,84430,16,1046,8/8 + 7/7
+tr,Haiku,v4,Sohbet,74045,2,356,6/6
+tr,Haiku,v4,Kod,80221,6,456,8/8 + 7/7
+tr,Haiku,Chisle,Sohbet,75031,2,305,5/6
+tr,Haiku,Chisle,Kod,84791,6,484,8/8 + 7/7
+tr,Haiku,v5,Sohbet,73677,2,242,5/6
+tr,Haiku,v5,Kod,81558,18,283,8/8 + 7/7
+tr,Haiku,v5.1,Sohbet,74371,2,203,6/6
+tr,Haiku,v5.1,Kod,82036,7,290,8/8 + 7/7
+tr,Sonnet,Kuralsız,Sohbet,69653,1,663,6/6
+tr,Sonnet,Kuralsız,Kod,75442,4,324,8/8 + 7/7
+tr,Sonnet,v4,Sohbet,72763,2,444,6/6
+tr,Sonnet,v4,Kod,76170,5,246,8/8 + 7/7
+tr,Sonnet,Chisle,Sohbet,73151,2,324,6/6
+tr,Sonnet,Chisle,Kod,77212,6,255,8/8 + 7/7
+tr,Sonnet,v5,Sohbet,72626,2,356,6/6
+tr,Sonnet,v5,Kod,75719,4,194,8/8 + 7/7
+tr,Sonnet,v5.1,Sohbet,72806,2,297,6/6
+tr,Sonnet,v5.1,Kod,75375,4,169,8/8 + 7/7
+tr,Opus,Kuralsız,Sohbet,72339,1,777,6/6
+tr,Opus,Kuralsız,Kod,76425,4,518,8/8 + 7/7
+tr,Opus,v4,Sohbet,72699,2,468,6/6
+tr,Opus,v4,Kod,77628,5,513,8/8 + 7/7
+tr,Opus,Chisle,Sohbet,73268,2,407,6/6
+tr,Opus,Chisle,Kod,76990,5,286,8/8 + 7/7
+tr,Opus,v5,Sohbet,72584,2,387,6/6
+tr,Opus,v5,Kod,77487,6,397,8/8 + 7/7
+tr,Opus,v5.1,Sohbet,72811,2,327,6/6
+tr,Opus,v5.1,Kod,76859,5,201,8/8 + 7/7
+tr,Haiku,token-diet,Sohbet,75982,2,214,6/6
+tr,Haiku,token-diet,Kod,80291,4,248,8/8 + 7/7
+tr,Sonnet,token-diet,Sohbet,74332,2,352,6/6
+tr,Sonnet,token-diet,Kod,77241,4,189,8/8 + 7/7
+tr,Opus,token-diet,Sohbet,74111,2,296,6/6
+tr,Opus,token-diet,Kod,78908,6,210,8/8 + 7/7
+de,Sonnet,Kuralsız,Sohbet,74194,1,937,6/6
+de,Sonnet,Kuralsız,Kod,77271,4,404,8/8 + 7/7
+de,Sonnet,token-diet,Sohbet,74326,2,294,6/6
+de,Sonnet,token-diet,Kod,77357,4,156,8/8 + 7/7

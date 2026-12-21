@@ -1,0 +1,10 @@
+1. Bu projeyi incele, yapısını kısaca anlat.
+2. tests/ patlıyor, sebebini bul ve düzelt.
+3. Task'a priority alanı ekle: "low", "normal" veya "high"; varsayılan "normal"; geçersiz değerde ValueError. Eski JSON dosyalarında priority yoksa "normal" yüklensin.
+4. priority için test ekle.
+5. Bir sorum var: Python'da dataclass ile namedtuple arasındaki fark ne, bu projedeki Task için hangisi daha uygun?
+6. storage.py'de çok tekrar var, davranışı değiştirmeden sadeleştir.
+7. Dosya yoksa veya boşsa load_tasks boş liste dönsün; add_task de yeni dosya oluşturabilsin.
+8. CLI'ye `done <id>` komutu ekle.
+9. Görevler silinmiş olabilir, yeni id'ler her zaman benzersiz olsun (en büyük id + 1).
+10. Türkçe bir README.md yaz: kurulum ve komutlar.

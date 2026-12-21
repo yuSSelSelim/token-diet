@@ -1,0 +1,297 @@
+# token-diet
+
+**A Claude skill that cuts token usage in any language, without cutting quality.**
+
+Most tokenizers are trained mostly on English, so other languages cost more: Turkish, German or Spanish often take 1.3–2x the tokens of the same text in English, and some languages far more. token-diet makes the agent think and work in English, read less, write only the code that is needed, and reply briefly in the user's own language.
+
+- 🌍 Replies stay in the user's language; everything the user doesn't read (reasoning, code, commits, subagent briefs) is English.
+- ✂️ Answers 42–79% shorter than no rules (tested in Turkish and German).
+- 🥊 Repeated runs (3 each): shorter than Chisle on all 5 tasks with more content covered. Single runs: shorter than [Chisle](https://github.com/JayPokale/Chisle) in 5 of 6 scenarios, 25% shorter on average.
+- ⚡ Head-to-head vs [caveman](https://github.com/JuliusBrussee/caveman) (skill only, real billed usage): shorter replies (−21–61%) and lower billed cost (−4–17%) on 7 of 7 tasks; 10-turn coding session −27% cost vs no rules and −17% vs caveman.
+- ✅ No quality loss in testing: 8/8 token-diet runs at full quality; every code run passed 8/8 visible + 7/7 hidden tests.
+- 📏 Ships a native-vs-English token counter and the full benchmark kit, so you can re-check every claim.
+
+**Release v1.0.0 ships rules r2.** (Yayınlanan sürüm = rules r2.) The labels `rules r1` and `rules r2` identify rule sets tested during development. The stricter `rules r1 (experiment)` variant was evaluated separately.
+
+## Install
+
+Run the installer from a checkout with Python on macOS or Linux. Pick the agents you use.
+
+```bash
+git clone https://github.com/yuSSelSelim/token-diet.git
+cd token-diet
+./install.sh claude
+./install.sh claude codex --hooks
+./install.sh gemini cursor --project /path/to/project
+```
+
+Use `all` to select every target. Claude Code gets the skill under `~/.claude/skills/token-diet/`. Codex and Gemini get a managed block in `~/.codex/AGENTS.md` and `~/.gemini/GEMINI.md`. Cursor gets an always-on rule in `.cursor/rules/token-diet.mdc` in the selected project (defaulting to the current directory). The installer honors `CLAUDE_CONFIG_DIR` and `CODEX_HOME`. Rerunning updates the managed files and blocks.
+
+**Optional shell output filter**
+
+Use a persistent Python installation. Review the [hook source](token-diet/hooks/tool_output.py), run the installer with `--hooks`, restart the client and review the hook in `/hooks`. The handler uses the interpreter that ran the installer.
+
+**Codex** uses `PostToolUse` in `hooks.json` to shorten long results from `git log`, recursive `ls -R` and common `find` listings after they run. [Codex requires an allow decision for input rewrites](https://developers.openai.com/codex/hooks/#pretooluse), so the hook leaves commands and approvals entirely to Codex. It never approves or filters pytest, npm or Cargo, even with `TOKEN_DIET_TRUSTED_ROOT` set. In [code mode](https://developers.openai.com/codex/hooks/#tool-calls-from-code-mode), the nested tool can still receive the original result.
+
+**Upgrading Codex**: run `./install.sh codex --hooks` to replace the previous script and migrate its managed `PreToolUse` entry. Check for any custom entries pointing to older copies and remove them. The updated script ignores all Codex `PreToolUse` events.
+
+**Claude Code** uses `PreToolUse` in `settings.json` to wrap simple `pytest`, `python -m pytest`, `npm test`, `cargo build`, `git log`, `ls -R` and `find` commands in Bash or Zsh. It merges stderr into stdout, preserves the exit status with `pipefail`, and returns output when the command finishes. A single leading `cd path &&` and a final `| tail`, `| tail -20` or `2>&1 | tail -n 20` are supported together or separately. The filter replaces the final tail using the smaller of its line count and the configured cap. Tiny tails, other pipelines, redirects, command chains and verbose requests pass through.
+
+Set `TOKEN_DIET_LINES` to adjust the cap. Long results start with `[truncated N lines]`. The filter prioritizes summaries, failure names and errors, then recent lines. A single long line can still be large. Use `TOKEN_DIET_RAW=1 pytest` for complete output or export `TOKEN_DIET_RAW=1` before launching the client to bypass filtering. To uninstall, remove the corresponding hook entry from the client configuration and delete its `token-diet/tool_output.py`.
+
+**Claude Code and trusted tests**
+
+> **Warning:** pytest runs the project's own code. Use `TOKEN_DIET_TRUSTED_ROOT` only in projects you trust.
+>
+> **Uyarı:** pytest, projenin kendi kodunu çalıştırır; sadece güvendiğin projede `TOKEN_DIET_TRUSTED_ROOT` kullan.
+
+[Claude Code checks the rewritten command](https://code.claude.com/docs/en/hooks#pretooluse-decision-control). To let the hook approve standard pytest invocations in a trusted project, start Claude Code from that project's root with the following command.
+
+```bash
+TOKEN_DIET_TRUSTED_ROOT="$PWD" claude
+```
+
+Keep this setting local to the current launch. Test configuration and plugins can also run code. The hook pairs `updatedInput` with `permissionDecision: "allow"` only for plain `pytest` or `python -m pytest` commands with a small set of common options, such as `cd backend && python3 -m pytest -q tests | tail`. Both the starting and target directories must resolve inside the selected root. Other Claude commands keep their usual approval flow. [Explicit ask and deny rules still apply](https://code.claude.com/docs/en/permissions#precedence-among-rules-hooks-and-mods).
+
+**Claude apps**: download `token-diet.skill` from [Releases](../../releases) (or build it with `python scripts/build_skill.py`) and add it wherever your Claude app lets you add skills.
+
+The skill targets coding, debugging and multi-step work. For quick chat questions a saved preference is cheaper than loading a skill, e.g.:
+
+> Think and work in English internally; reply to me briefly in my language. Keep deliverables for other readers in their language.
+
+## What it does
+
+| Rule | Effect |
+|---|---|
+| Language | Reasoning, code, commits, subagent briefs in English; reply in the user's language |
+| Say less | Answer first; no filler, recap or bonus sections; code replies ≤ 5 lines |
+| Think less | Hidden reasoning only to decide, never to draft |
+| Write less code | Efficiency ladder: skip → reuse → stdlib → one line → minimal code |
+| Read less | ≤ 6 tool calls on small tasks; batched reads; capped test output |
+| Never cut quality | Always verify; edge cases; full detail for security and irreversible steps |
+
+The rule file is ~740 tokens, o200k (Chisle: ~755).
+
+## Benchmark
+
+40 runs, one fresh agent per run, December 2026, models Claude Haiku, Sonnet and Opus. The Turkish and German tables below use `rules r1` for the token-diet condition.
+
+- **chat**: a question about `list` vs `tuple` and mutable default arguments, scored on 6 key concepts.
+- **code**: a small trading-bot project with 7 planted bugs, 8 visible tests and 7 hidden tests.
+- Conditions: no rules, [Chisle](https://github.com/JayPokale/Chisle), v5.1 (the last Turkish-only version) and token-diet.
+
+### Turkish
+
+**Answer tokens** (user-facing reply, o200k):
+
+| Model | Task | No rules | Chisle | v5.1 | **token-diet** |
+|---|---|---:|---:|---:|---:|
+| Haiku | chat | 1,016 | 305 | 203 | **214** |
+| Haiku | code | 1,046 | 484 | 290 | **248** |
+| Sonnet | chat | 663 | 324 | 297 | **352** |
+| Sonnet | code | 324 | 255 | 169 | **189** |
+| Opus | chat | 777 | 407 | 327 | **296** |
+| Opus | code | 518 | 286 | 201 | **210** |
+
+**Tool calls**:
+
+| Model | Task | No rules | Chisle | v5.1 | **token-diet** |
+|---|---|---:|---:|---:|---:|
+| Haiku | chat | 1 | 2 | 2 | **2** |
+| Haiku | code | 16 | 6 | 7 | **4** |
+| Sonnet | chat | 1 | 2 | 2 | **2** |
+| Sonnet | code | 4 | 6 | 4 | **4** |
+| Opus | chat | 1 | 2 | 2 | **2** |
+| Opus | code | 4 | 5 | 5 | **6** |
+
+**Quality** (chat: concepts covered; code: visible + hidden tests):
+
+| Model | Task | No rules | Chisle | v5.1 | **token-diet** |
+|---|---|---:|---:|---:|---:|
+| Haiku | chat | 5/6 | 5/6 | 6/6 | **6/6** |
+| Haiku | code | 8/8 + 7/7 | 8/8 + 7/7 | 8/8 + 7/7 | **8/8 + 7/7** |
+| Sonnet | chat | 6/6 | 6/6 | 6/6 | **6/6** |
+| Sonnet | code | 8/8 + 7/7 | 8/8 + 7/7 | 8/8 + 7/7 | **8/8 + 7/7** |
+| Opus | chat | 6/6 | 6/6 | 6/6 | **6/6** |
+| Opus | code | 8/8 + 7/7 | 8/8 + 7/7 | 8/8 + 7/7 | **8/8 + 7/7** |
+
+**Context tokens** at the end of each run, as reported by the agent tool (includes the agent's ~70k fixed overhead). This is the context size, not the sum billed across all tool calls:
+
+| Model | Task | No rules | Chisle | v5.1 | **token-diet** |
+|---|---|---:|---:|---:|---:|
+| Haiku | chat | 73,810 | 75,031 | 74,371 | **75,982** |
+| Haiku | code | 84,430 | 84,791 | 82,036 | **80,291** |
+| Sonnet | chat | 69,653 | 73,151 | 72,806 | **74,332** |
+| Sonnet | code | 75,442 | 77,212 | 75,375 | **77,241** |
+| Opus | chat | 72,339 | 73,268 | 72,811 | **74,111** |
+| Opus | code | 76,425 | 76,990 | 76,859 | **78,908** |
+
+### German
+
+**Answer tokens**:
+
+| Model | Task | No rules | **token-diet** |
+|---|---|---:|---:|
+| Sonnet | chat | 937 | **294** |
+| Sonnet | code | 404 | **156** |
+
+**Quality**:
+
+| Model | Task | No rules | **token-diet** |
+|---|---|---:|---:|
+| Sonnet | chat | 6/6 | **6/6** |
+| Sonnet | code | 8/8 + 7/7 | **8/8 + 7/7** |
+
+**Context tokens** at the end of each run:
+
+| Model | Task | No rules | **token-diet** |
+|---|---|---:|---:|
+| Sonnet | chat | 74,194 | **74,326** |
+| Sonnet | code | 77,271 | **77,357** |
+
+### Repeated runs (Sonnet, 3 runs each)
+
+Single runs are noisy, so token-diet and Chisle ran 3 times each on 5 tasks, including 3 new ones (debugging, refactoring, a "which library" question). 54 runs in total.
+
+| Task | **rules r2** | rules r1 | Chisle | rules r2 vs Chisle | rules r2 quality | Chisle quality |
+|---|---:|---:|---:|---:|---|---|
+| chat: list vs tuple | **320** | 307 | 357 | -10% | 18/18 concepts | 18/18 concepts |
+| chat: git merge vs rebase | **276** | 333 | 319 | -13% | 18/18 concepts | 15/18 concepts |
+| chat: Redux vs Zustand | **234** | 226 | 243 | -4% | 17/18 concepts | 14/18 concepts |
+| code: debug (3 bugs) | **105** | 103* | 169 | -38% | 3/3 pass all tests | 3/3 pass all tests |
+| code: refactor, keep behavior | **90** | 92* | 134 | -33% | 3/3 pass all tests | 3/3 pass all tests |
+
+\* The rules r1 column uses the [experimental variant](results/rules-token-diet-r1-experiment.md) for code tasks. Its only change concerns concept questions.
+
+#### What changed in rules r2
+
+- With rules r2, replies were shorter than Chisle on 5 of 5 tasks and covered 53/54 chat concepts vs 47/54 (rules r1: 52/54).
+- With rules r1, Git answers often repeated their conclusions. The “each point once” rule reduced replies from 333 to 276 tokens with full coverage.
+- The stricter rules r1 experiment banned bold labels and bullets. It made Git answers shorter but dropped content (49/54), so we left it out of the release.
+- The refactor guidance in rules r2 shortened the code. The mean length fell across revisions, 14.7 → 12.0 non-blank lines (Chisle 11.7). All refactors preserved behavior.
+- The single-run gap on list vs tuple reversed over 3 runs. Both rule sets produced shorter replies than Chisle.
+- Context tokens at the end of each run sat at 74–76k for every condition; the differences (under 2%) are within the drift between batches, so no total-token claim is made.
+- Raw data: [`results/repeats.csv`](results/repeats.csv).
+
+### Long session (10 separate requests, Sonnet)
+
+To see what happens over a real working session, one agent per condition got [10 requests](results/long-session-steps.txt) on a small todo app, **one message at a time** (it could not see the next request): explain the code, fix a bug, add a feature, add tests, a concept question, refactor, edge cases, a CLI command, unique ids, a Turkish README. Both ended with all 8 hidden checks passing.
+
+| | No rules | rules r2 |
+|---|---:|---:|
+| Replies to the user, 10 turns | 1,577 | **1,013** (−36%) |
+| Context growth over the session | 27,910 | 27,052 (-3%) |
+| Tool calls | 12 | 23 |
+
+What this means for real use:
+
+- Replies stay 36% shorter turn after turn, with no quality loss.
+- Context grew about the same: token-diet's shorter replies were offset by more, smaller tool calls (it used separate edit and write tools where the no-rules agent did everything in one shell command). Part of that gap comes from the benchmark itself, which asked both agents to save each reply to a file.
+- So in coding sessions, expect savings mostly on output tokens, not a smaller context. Chat-heavy sessions, where replies are most of the context, gain the most.
+- Raw data: [`results/long-session.csv`](results/long-session.csv). One run per condition.
+
+### Long sessions after adding tail support
+
+Claude Code ran the [todo requests](token-diet/scripts/bench/long/steps.txt) one at a time in fresh Sonnet sessions. Each session resumed between turns. The baseline had no extra rules. The other condition loaded the benchmarked rules into the system prompt and enabled the Bash hook with trust limited to its temporary project. Both conditions allowed ordinary pytest commands.
+
+| Three runs per condition | No rules | token-diet + hook | Change |
+|---|---:|---:|---:|
+| Mean billed tokens | 605,074 | 480,231 | -20.6% |
+| Mean estimated list cost (USD) | 0.3161 | 0.2099 | -33.6% |
+| Mean context growth | 18,020 | 11,097 | -38.4% |
+| Hidden checks passed | 24 | 24 | — |
+| Hook rewrites | 0 | 21 | — |
+| Rewrites denied | 0 | 0 | — |
+| Outputs truncated by the hook | 0 | 0 | — |
+
+**All rewritten commands ran.** None of their outputs exceeded the line cap. The sessions measured the combined effect of the rules and hook, so the differences above cannot be attributed to output truncation. The baseline sessions produced more tests. Both groups passed their visible tests and the same hidden checks. Other commands still encountered permission checks.
+
+The [per-turn results](results/long-session-hooks-repeats.csv) include uncached input, cache writes, cache reads and output. Billed tokens sum those fields across requests. We verified totals against Claude Code's cumulative model usage. List costs account for cache pricing and do not represent a subscription invoice. Context growth compares the last model request of the first turn with that of the final turn, including their outputs. The last rows of the table are totals across sessions.
+
+### Earlier hook pilot
+
+We repeated the todo session in Claude Code with separate, resumed Sonnet sessions for each condition. The diet session loaded the benchmarked rules in the system prompt and enabled the Bash hook.
+
+| Rerun | No rules | token-diet + hook |
+|---|---:|---:|
+| Context growth | 17,773 | 10,731 |
+| Billed tokens including cache reads and writes | 552,737 | 477,379 |
+| Estimated list cost (USD) | 0.3094 | 0.2000 |
+| Hidden checks passed | 8 | 8 |
+
+**The hook made no rewrites in the rerun.** The agent already piped pytest through `tail`. The sessions differed in generated tests, tool calls and cache reuse, so these results cannot establish savings from filtering. The [per-turn CSV](results/long-session-hooks.csv) includes the pilot where permission checks blocked pytest and the rerun with pytest allowed. We ran the visible and hidden checks separately after each session.
+
+Token counts sum Claude Code's per-turn usage fields. Costs use the change in its cumulative list-price estimate, including cache pricing. Context growth compares the final model request of the first and last turns, including each request's output.
+
+### vs caveman (skill only, real billed usage, Sonnet)
+
+Head-to-head comparison of **No rules**, [caveman](https://github.com/JuliusBrussee/caveman) **skill only** (`skills/caveman/SKILL.md`, commit `c5fea1e`, ~1,086 tokens o200k; no proxy, no hooks) and **token-diet (rules r2)** (~738 tokens o200k) on Claude Sonnet 5.5 (`claude-sonnet-5-5`, medium effort). 57 runs in total: all 6 tasks in `token-diet/scripts/bench/` × 3 runs each + the 10-turn resumed long session (`results/long-session-steps.txt`) × 1 run per condition, run side by side in batches of 3 in isolated Claude Code sessions (`--setting-sources ""`, `--strict-mcp-config`).
+
+Unlike the context-size table above, every token and USD figure here comes from real Anthropic API `usage` (`input_tokens`, `cache_creation_tokens`, `cache_read_tokens`, `output_tokens`, cross-checked against each session transcript) and Claude Code's list-price `cost_usd` with cache pricing.
+
+**User-facing reply tokens (o200k) and quality** (mean of 3 runs; 10-turn sum for long session):
+
+| Task | No rules | caveman (skill) | **token-diet** | vs caveman | Quality (No rules · caveman · token-diet) |
+|---|---:|---:|---:|---:|---|
+| chat: list vs tuple (×3) | 854 | 503 | **350** | -31% | 18/18 · 18/18 · 18/18 concepts |
+| chat: git merge vs rebase (×3) | 700 | 364 | **275** | -24% | 18/18 · 16/18 · 18/18 concepts |
+| chat: Redux vs Zustand (×3) | 548 | 314 | **177** | -44% | 18/18 · 18/18 · 15/18 concepts |
+| code: tradebot (7 bugs, ×3) | 473 | 357 | **260** | -27% | 3/3 · 3/3 · 3/3 pass (8+7 tests) |
+| code: debug (3 bugs, ×3) | 303 | 230 | **119** | -48% | 3/3 · 3/3 · 3/3 pass (6+5 tests) |
+| code: refactor (×3) | 272 | 268 | **105** | -61% | 3/3 (15.7L) · 3/3 (17.3L) · 3/3 (11.0L) |
+| long session (10 turns, ×1) | 3,093 | 1,780 | **1,398** | -21% | 8/8 · 8/8 · 8/8 hidden checks |
+
+**Real billed output tokens and list cost (USD, cache pricing)**:
+
+| Task | No rules out | caveman out | **token-diet out** | No rules cost | caveman cost | **token-diet cost** | vs caveman | vs No rules |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| chat: list vs tuple (×3) | 1,349 | 894 | **638** | $0.0426 | $0.0484 | **$0.0432** | -11% | +1% |
+| chat: git merge vs rebase (×3) | 1,157 | 681 | **557** | $0.0406 | $0.0462 | **$0.0423** | -8% | +4% |
+| chat: Redux vs Zustand (×3) | 987 | 624 | **403** | $0.0390 | $0.0457 | **$0.0408** | -11% | +5% |
+| code: tradebot (7 bugs, ×3) | 2,129 | 1,680 | **1,689** | $0.0757 | $0.0782 | **$0.0739** | -6% | -2% |
+| code: debug (3 bugs, ×3) | 964 | 918 | **763** | $0.0478 | $0.0566 | **$0.0544** | -4% | +14% |
+| code: refactor (×3) | 943 | 1,249 | **908** | $0.0459 | $0.0612 | **$0.0557** | -9% | +21% |
+| long session (10 turns, ×1) | 11,465 | 8,581 | **6,196** | $0.2508 | $0.2220 | **$0.1837** | -17% | -27% |
+
+What this showed:
+
+- **vs caveman (skill only):** `token-diet` produced shorter replies on 7 of 7 tasks (−21–61%) and lower real billed cost on 7 of 7 tasks (−4–17%). Replies were also 45–68% shorter than no rules across all 7 tasks.
+- **10-turn coding session:** once the one-time skill read amortizes across turns, `token-diet` cut real billed cost by 27% vs no rules ($0.1837 vs $0.2508) and 17% vs caveman ($0.2220), cutting billed output tokens by 46% vs no rules and 28% vs caveman, with 8/8 hidden checks passing across all three conditions.
+- **Code quality:** every code run passed all visible and hidden tests for all three conditions, and `token-diet` wrote the shortest refactors (11.0 non-blank lines vs 17.3 for caveman and 15.7 for no rules).
+- **Where token-diet lost:**
+  - On single-turn chat and tiny 2-call code tasks (`debug`, `refactor`), loading any `SKILL.md` costs one extra `Read` round-trip and cache write, so `No rules` was cheaper than both skills on 5 of 6 short tasks (`token-diet` beat `No rules` on `tradebot` and the 10-turn session). On `debug` and `refactor`, `token-diet` also took one extra API round-trip (4.0 vs 3.0 for no rules).
+  - On `redux` chat, `token-diet` covered 15/18 concepts vs 18/18 for caveman (total chat coverage: 51/54 vs 52/54 for caveman and 54/54 for no rules).
+- Raw data: [`results/vs-caveman.csv`](results/vs-caveman.csv).
+
+### Honest notes
+
+- Each condition in the original cross-model benchmark ran **once**. Answer-length gaps are large and consistent; a single run can swing a few dozen tokens (Sonnet chat: 297 with v5.1, 352 with token-diet, near-identical rules).
+- **The context figure is dominated by the agent's fixed overhead (~70k)**, which drifted by ~1–2k between batches. Compare totals only within a batch: in the German batch, run side by side, token-diet and no rules are within 0.2%. The Turkish token-diet runs come from a later batch than the no-rules and Chisle runs.
+- Loading the rules costs one tool call and ~740 tokens. That is why the skill targets coding and multi-step work; for chat, a preference does the job.
+- The language rule is tested in Turkish and German; other languages follow the same instruction but are not benchmarked yet.
+- Raw data: [`results/benchmark.csv`](results/benchmark.csv) (also v4 and v5). The shipped rules (rules r2) are byte-identical to the ones benchmarked in the repeated runs ([`results/rules-token-diet-as-benchmarked.md`](results/rules-token-diet-as-benchmarked.md), checked in CI). The cross-model and German runs above used [rules r1](results/rules-token-diet-r1.md); v5.1 as run: [`results/rules-v5.1-as-benchmarked.md`](results/rules-v5.1-as-benchmarked.md). Re-run it: [`token-diet/scripts/bench/README.md`](token-diet/scripts/bench/README.md).
+
+## Token counter
+
+```bash
+pip install tiktoken anthropic
+python token-diet/scripts/count_tokens.py --native "Merhaba dünya" --en "Hello world"
+```
+
+GPT tokenizers run offline; Claude counts need `ANTHROPIC_API_KEY`.
+
+## Development
+
+```bash
+pip install -r requirements-dev.txt
+pytest                         # every check CI runs, README claims included
+python scripts/build_skill.py  # -> dist/token-diet.skill
+```
+
+## Credits
+
+Built on ideas from [Chisle](https://github.com/JayPokale/Chisle) (efficiency ladder, "structure is tokens", billed thinking; MIT, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)), [caveman](https://github.com/JuliusBrussee/caveman) (capped tool output), [cavekit](https://github.com/JuliusBrussee/cavekit) (durable `SPEC.md`), [claude-token-efficient](https://github.com/drona23/claude-token-efficient) (keep the rule file short) and [repomix](https://github.com/yamadashy/repomix).
+
+## License
+
+[MIT](LICENSE) © 2026 yuSSelSelim
