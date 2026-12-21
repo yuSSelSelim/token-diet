@@ -4,8 +4,7 @@
 
 ![token-diet demo](docs/demo.gif)
 
-Real Sonnet run from the Turkish benchmark (results/benchmark.csv); token counts with count_tokens.py, o200k.
-The GIF shows [the first repeat of this question](results/vs-caveman.csv) (`listtuple`).
+Real, unedited Sonnet answers: run 1 of the `listtuple` task in [`results/vs-caveman.csv`](results/vs-caveman.csv) (token-diet with the 1.0.0 rules); token counts with `count_tokens.py`, o200k.
 
 Most tokenizers are trained mostly on English, so other languages cost more: Turkish, German or Spanish often take 1.3–2x the tokens of the same text in English, and some languages far more. token-diet makes the agent think and work in English, read less, write only the code that is needed, and reply briefly in the user's own language.
 
