@@ -320,18 +320,14 @@ def test_i18n_table_and_claims_match_csv():
 
 def test_models_table_and_claims_match_csv():
     rows = make_tables.load_models()
-    assert len(rows) == 84 and {r["billing"] for r in rows} == {"api"}
+    assert len(rows) == 126 and {r["billing"] for r in rows} == {"api"}
     for r in rows:  # API runs are billed at the 5-minute cache tier: 1.25x input for cache writes
         base = make_tables.MODEL_PRICE[r["model"]]
         price = dict(base, cache_creation_tokens=base["input_tokens"] * 1.25)
         assert abs(sum(int(r[k]) * v for k, v in price.items()) / 1e6 - float(r["cost_usd"])) < 1e-5
     text = readme()
     assert make_tables.models_table() in text
-    s = make_tables.models_stats()
-    o, h = s["claude-opus-5-5"], s["claude-haiku-5-5"]
-    assert (f"Opus 5.5: cheaper on {o['cheaper']} of 7 tasks, 10-turn session −{o['long']}% cost. "
-            f"Haiku 5.5: replies shorter on every task but cost about the same "
-            f"(session −{h['long']}%, cheaper on {h['cheaper']} of 7)") in text
+    assert make_tables.models_line() in text
     assert all(int(r["hidden"]) == {"tradebot": 7, "debug": 5, "refactor": 5, "long_session": 8}[r["task"]]
                for r in rows if r["task"] in ("tradebot", "debug", "refactor", "long_session"))
 

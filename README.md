@@ -13,7 +13,7 @@ Most tokenizers are trained mostly on English, so other languages cost more: Tur
 
 - 🥇 vs [caveman](https://github.com/JuliusBrussee/caveman) with its proxy (full products, commit `c5fea1e`): cheaper on 4 of 4 coding tasks; 10-turn session −18% cost vs caveman (token-diet −28%, caveman −12% vs no rules).
 - ⭐ **1.1.0, 84 runs, Claude Sonnet 5.5:** 10-turn coding session −35% cost vs no rules (−7% vs 1.0.0); replies 39–61% shorter; 5 of 6 one-shot tasks cost no more than no rules (worst +8%); chat coverage 53/54 (no rules 54/54). Every code run passed its hidden tests.
-- 🧠 Opus 5.5: cheaper on 7 of 7 tasks, 10-turn session −39% cost. Haiku 5.5: replies shorter on every task but cost about the same (session −3%, cheaper on 2 of 7).
+- 🧠 Opus 5.5: cheaper on 7 of 7 tasks, 10-turn session −39% cost. Fable 5.2: cheaper on 6 of 7, session −21%. Haiku 5.5: replies shorter on every task but cost about the same (session −3%, cheaper on 2 of 7).
 - 🌐 In Arabic, Russian, Chinese, Spanish and Hindi: chat replies 53–66% shorter, code replies 24–44% shorter, 90/90 chat concepts, every code run passed, 60/60 replies in the user's language.
 - 🌍 Replies stay in the user's language; everything the user doesn't read (reasoning, code, commits, subagent briefs) is English.
 - 📏 Ships a native-vs-English token counter and the full benchmark kit, so you can re-check every claim.
@@ -123,7 +123,7 @@ The core rule file is ~350 tokens, o200k (1.0.0: ~740; Chisle: ~755). `reference
 
 ### Other models (rules r3.1 vs no rules, 3 runs each)
 
-84 runs on Claude Haiku 5.5 and Opus 5.5 (medium effort) with the same 7 tasks. Cost is normalized to each model's 1-hour cache price (`MODEL_PRICE` in `scripts/make_tables.py`). Raw data: [`results/models.csv`](results/models.csv).
+126 runs on Claude Haiku 5.5, Opus 5.5 and Fable 5.2 (medium effort) with the same 7 tasks. Cost is normalized to each model's 1-hour cache price (`MODEL_PRICE` in `scripts/make_tables.py`). Raw data: [`results/models.csv`](results/models.csv).
 
 | Model | Task | Reply tokens | Cost | Score (no rules · rules r3.1) |
 |---|---|---:|---:|---|
@@ -141,8 +141,15 @@ The core rule file is ~350 tokens, o200k (1.0.0: ~740; Chisle: ~755). `reference
 | Opus 5.5 | code: debug | 518 → **246** (-53%) | $0.1077 → **$0.0942** (-13%) | 3/3 pass · 3/3 pass |
 | Opus 5.5 | code: refactor | 502 → **263** (-48%) | $0.1061 → **$0.0947** (-11%) | 3/3 pass, 19.3 lines · 3/3 pass, 11.0 lines |
 | Opus 5.5 | 10-turn coding session | 4,801 → **2,376** (-51%) | $0.6950 → **$0.4267** (-39%) | 3/3 pass · 3/3 pass |
+| Fable 5.2 | chat: list vs tuple | 801 → **363** (-55%) | $0.1662 → **$0.1578** (-5%) | 18/18 · 18/18 |
+| Fable 5.2 | chat: git merge vs rebase | 646 → **300** (-54%) | $0.1582 → **$0.1547** (-2%) | 16/18 · 15/18 |
+| Fable 5.2 | chat: Redux vs Context | 371 → **299** (-19%) | $0.1422 → **$0.1555** (+9%) | 16/18 · 16/18 |
+| Fable 5.2 | code: fix 7 bugs | 506 → **254** (-50%) | $0.2968 → **$0.2913** (-2%) | 3/3 pass · 3/3 pass |
+| Fable 5.2 | code: debug | 335 → **175** (-48%) | $0.2012 → **$0.1956** (-3%) | 3/3 pass · 3/3 pass |
+| Fable 5.2 | code: refactor | 348 → **195** (-44%) | $0.2132 → **$0.2044** (-4%) | 3/3 pass, 18.0 lines · 3/3 pass, 12.0 lines |
+| Fable 5.2 | 10-turn coding session | 2,904 → **1,969** (-32%) | $0.9234 → **$0.7288** (-21%) | 3/3 pass · 3/3 pass |
 
-- Opus 5.5: cheaper on 7 of 7 tasks, 10-turn session −39% cost. Haiku 5.5: replies shorter on every task but cost about the same (session −3%, cheaper on 2 of 7).
+- Opus 5.5: cheaper on 7 of 7 tasks, 10-turn session −39% cost. Fable 5.2: cheaper on 6 of 7, session −21%. Haiku 5.5: replies shorter on every task but cost about the same (session −3%, cheaper on 2 of 7).
 - On Haiku the skill still costs a turn to load and Haiku's hidden output stays high, so the saving is in reply length, not in the bill. Use it on Haiku for shorter answers; on Sonnet and Opus it also cuts cost.
 
 ### Other languages (rules r3.1 vs no rules, Sonnet, 3 runs each)

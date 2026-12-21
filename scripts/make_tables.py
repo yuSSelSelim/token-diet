@@ -473,8 +473,10 @@ MODEL_PRICE = {
                          "cache_read_tokens": 0.01, "output_tokens": 0.50},
     "claude-opus-5-5": {"input_tokens": 4.0, "cache_creation_tokens": 8.0,
                         "cache_read_tokens": 0.20, "output_tokens": 20.0},
+    "claude-fable-5-2": {"input_tokens": 8.0, "cache_creation_tokens": 16.0,
+                         "cache_read_tokens": 0.20, "output_tokens": 40.0},
 }
-MODEL_NAMES = [("claude-haiku-5-5", "Haiku 5.5"), ("claude-opus-5-5", "Opus 5.5")]
+MODEL_NAMES = [("claude-haiku-5-5", "Haiku 5.5"), ("claude-opus-5-5", "Opus 5.5"), ("claude-fable-5-2", "Fable 5.2")]
 
 
 def load_models(path=MODELS_CSV):
@@ -593,3 +595,12 @@ if __name__ == "__main__":
     print(proxy_stats())
     for t in vs_caveman_tables().values():
         print(t)
+
+
+def models_line(s=None):
+    s = s or models_stats()
+    o, f, h = s["claude-opus-5-5"], s["claude-fable-5-2"], s["claude-haiku-5-5"]
+    return (f"Opus 5.5: cheaper on {o['cheaper']} of 7 tasks, 10-turn session −{o['long']}% cost. "
+            f"Fable 5.2: cheaper on {f['cheaper']} of 7, session −{f['long']}%. "
+            f"Haiku 5.5: replies shorter on every task but cost about the same "
+            f"(session −{h['long']}%, cheaper on {h['cheaper']} of 7)")
