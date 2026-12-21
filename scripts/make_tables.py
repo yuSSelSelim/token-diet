@@ -519,6 +519,45 @@ def models_stats(rows=None):
     return out
 
 
+PROXY = os.path.join(ROOT, "results", "vs-caveman-proxy.csv")
+PROXY_CONDS = ("No rules", "caveman (skill+proxy)", "token-diet (skill+hooks)")
+PROXY_TASKS = [t for t in R3_TASKS if t[0] in ("tradebot", "debug", "refactor", "long_session")]
+
+
+def load_proxy(path=PROXY):
+    with open(path, encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def _pg(rows, task, cond):
+    g = [r for r in rows if r["task"] == task and r["condition"] == cond]
+    assert len(g) == 3, f"{task}/{cond}: expected 3 runs, got {len(g)}"
+    return g
+
+
+def proxy_table(rows=None):
+    rows = rows or load_proxy()
+    out = ["| Task | Condition | Billed tokens | Cost | Reply tokens | Score |", "|---|---|---:|---:|---:|---|"]
+    for task, label in PROXY_TASKS:
+        for cond in PROXY_CONDS:
+            g = _pg(rows, task, cond)
+            name = f"**{cond}**" if cond.startswith("token-diet") else cond
+            out.append(f"| {label} | {name} | {sum(int(r['billed_tokens']) for r in g) / 3:,.0f} | "
+                       f"${sum(map(r3_cost, g)) / 3:.4f} | {sum(int(r['answer_tokens']) for r in g) / 3:,.0f} | "
+                       f"{_r3_score(g, task)} |")
+    return "\n".join(out)
+
+
+def proxy_stats(rows=None):
+    rows = rows or load_proxy()
+    cost = {(t, c): sum(map(r3_cost, _pg(rows, t, c))) / 3 for t, _ in PROXY_TASKS for c in PROXY_CONDS}
+    cav, diet, none = PROXY_CONDS[1], PROXY_CONDS[2], PROXY_CONDS[0]
+    return {"diet_vs_none": round(100 * (1 - cost["long_session", diet] / cost["long_session", none])),
+            "cav_vs_none": round(100 * (1 - cost["long_session", cav] / cost["long_session", none])),
+            "diet_vs_cav": round(100 * (1 - cost["long_session", diet] / cost["long_session", cav])),
+            "wins": sum(cost[t, diet] < cost[t, cav] for t, _ in PROXY_TASKS)}
+
+
 if __name__ == "__main__":
     for name, t in tables().items():
         print(f"<!-- {name} -->\n{t}\n")
@@ -531,5 +570,7 @@ if __name__ == "__main__":
     print(i18n_stats())
     print(models_table())
     print(models_stats())
+    print(proxy_table())
+    print(proxy_stats())
     for t in vs_caveman_tables().values():
         print(t)

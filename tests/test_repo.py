@@ -334,3 +334,15 @@ def test_models_table_and_claims_match_csv():
             f"(session −{h['long']}%, cheaper on {h['cheaper']} of 7)") in text
     assert all(int(r["hidden"]) == {"tradebot": 7, "debug": 5, "refactor": 5, "long_session": 8}[r["task"]]
                for r in rows if r["task"] in ("tradebot", "debug", "refactor", "long_session"))
+
+
+def test_proxy_table_and_claims_match_csv():
+    rows = make_tables.load_proxy()
+    assert len(rows) == 36 and {r["billing"] for r in rows} == {"api"}
+    assert {r["caveman_commit"] for r in rows if r["condition"].startswith("caveman")} == {
+        "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97"}
+    text = readme()
+    assert make_tables.proxy_table() in text
+    s = make_tables.proxy_stats()
+    assert (f"cheaper on {s['wins']} of 4 coding tasks; 10-turn session −{s['diet_vs_cav']}% cost vs caveman "
+            f"(token-diet −{s['diet_vs_none']}%, caveman −{s['cav_vs_none']}% vs no rules)") in text

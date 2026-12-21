@@ -10,6 +10,7 @@ Most tokenizers are trained mostly on English, so other languages cost more: Tur
 - 🧠 Opus 5.5: cheaper on 7 of 7 tasks, 10-turn session −39% cost. Haiku 5.5: replies shorter on every task but cost about the same (session −3%, cheaper on 2 of 7).
 - 🌐 In Arabic, Russian, Chinese, Spanish and Hindi: chat replies 53–66% shorter, code replies 24–44% shorter, 90/90 chat concepts, every code run passed, 60/60 replies in the user's language.
 - 🥊 Repeated runs (3 each): shorter than Chisle on all 5 tasks with more content covered. Single runs: shorter than [Chisle](https://github.com/JayPokale/Chisle) in 5 of 6 scenarios, 25% shorter on average.
+- 🥇 vs caveman with its proxy (full products, commit `c5fea1e`): cheaper on 4 of 4 coding tasks; 10-turn session −18% cost vs caveman (token-diet −28%, caveman −12% vs no rules).
 - ⚡ Head-to-head vs [caveman](https://github.com/JuliusBrussee/caveman) (skill only, real billed usage): shorter replies (−21–61%) and lower billed cost (−4–17%) on 7 of 7 tasks; 10-turn coding session −27% cost vs no rules and −17% vs caveman.
 - ✅ No quality loss in testing: 8/8 token-diet runs at full quality; every code run passed 8/8 visible + 7/7 hidden tests.
 - 📏 Ships a native-vs-English token counter and the full benchmark kit, so you can re-check every claim.
@@ -306,6 +307,30 @@ We repeated the todo session in Claude Code with separate, resumed Sonnet sessio
 **The hook made no rewrites in the rerun.** The agent already piped pytest through `tail`. The sessions differed in generated tests, tool calls and cache reuse, so these results cannot establish savings from filtering. The [per-turn CSV](results/long-session-hooks.csv) includes the pilot where permission checks blocked pytest and the rerun with pytest allowed. We ran the visible and hidden checks separately after each session.
 
 Token counts sum Claude Code's per-turn usage fields. Costs use the change in its cumulative list-price estimate, including cache pricing. Context growth compares the final model request of the first and last turns, including each request's output.
+
+### vs caveman with its proxy (full products, Sonnet, 3 runs each)
+
+36 runs on the tool-heavy tasks: **caveman (skill+proxy)**, built from source at commit `c5fea1e`, with its cloud routing, telemetry and cache warming turned off (`CAVEMAN_OFFLINE=1`, `CAVEMAN_TELEMETRY=0`, `CAVEMAN_CACHE_WARM=0`), against **token-diet (skill+hooks)** installed with `./install.sh claude --hooks` (no trusted root), each in its own config directory. API billing; cost normalized as above. Raw data: [`results/vs-caveman-proxy.csv`](results/vs-caveman-proxy.csv).
+
+| Task | Condition | Billed tokens | Cost | Reply tokens | Score |
+|---|---|---:|---:|---:|---|
+| code: fix 7 bugs | No rules | 77,952 | $0.0629 | 458 | 3/3 pass |
+| code: fix 7 bugs | caveman (skill+proxy) | 86,903 | $0.0766 | 376 | 3/3 pass |
+| code: fix 7 bugs | **token-diet (skill+hooks)** | 103,908 | $0.0679 | 247 | 3/3 pass |
+| code: debug | No rules | 53,268 | $0.0423 | 310 | 3/3 pass |
+| code: debug | caveman (skill+proxy) | 63,259 | $0.0568 | 239 | 3/3 pass |
+| code: debug | **token-diet (skill+hooks)** | 79,382 | $0.0499 | 123 | 3/3 pass |
+| code: refactor | No rules | 52,439 | $0.0410 | 294 | 3/3 pass, 16.7 lines |
+| code: refactor | caveman (skill+proxy) | 45,899 | $0.0514 | 203 | 3/3 pass, 18.0 lines |
+| code: refactor | **token-diet (skill+hooks)** | 58,411 | $0.0454 | 133 | 3/3 pass, 12.0 lines |
+| 10-turn coding session | No rules | 554,077 | $0.2493 | 3,099 | 3/3 pass |
+| 10-turn coding session | caveman (skill+proxy) | 469,605 | $0.2194 | 2,003 | 3/3 pass |
+| 10-turn coding session | **token-diet (skill+hooks)** | 522,019 | $0.1796 | 1,393 | 3/3 pass |
+
+- vs caveman with its proxy (full products, commit `c5fea1e`): cheaper on 4 of 4 coding tasks; 10-turn session −18% cost vs caveman (token-diet −28%, caveman −12% vs no rules).
+- caveman's proxy sends fewer tokens on some tasks (it compresses tool schemas and results), but output tokens cost far more than cached input, and token-diet writes less output.
+- These test outputs are short, so our hook rarely had to cut anything; projects with long logs and builds were not tested.
+- One-shot coding tasks: both skills cost more than no rules here (skill load turn).
 
 ### vs caveman (skill only, real billed usage, Sonnet)
 
