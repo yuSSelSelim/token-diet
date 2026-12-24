@@ -1,12 +1,14 @@
 # Changelog
 
 ## Unreleased
+- Rules r9: one sentence changed. Replies in your language now use natural sentences and everyday words instead of English jargon. Turkish answers used to say "component" and "dependency"; now they say "bileşen" and "bağımlılık".
+- `docs/EXAMPLES.md`: 8 everyday requests with both answers, unedited.
 - Claude Code plugins: `/plugin install token-diet --marketplace yuSSelSelim/token-diet`. The rules are now on from the start of every session; with the copied skill alone, Claude decided whether to load them. `read-filter` is a second, optional plugin, and `/read-filter:stats` shows what it kept out.
 - The README is short now; details moved to `docs/BENCHMARKS.md` and `docs/HOOKS.md`.
 - Opus 5.6 benchmark against caveman (`95227c7`), on caveman's own benchmarks and on ours (`bench-independent/`, `results/opus56-*.csv`). On our 7 tasks token-diet cost 14% less than no rules and 16% less than caveman. On caveman's 32 large-input tasks caveman's proxy cut cost by 49%, token-diet cost 4% more than no rules. On new large-file tasks written by other models caveman was not measurably cheaper than no rules.
 - README: dropped "without cutting quality" and any general "better than caveman" reading. On Opus 5.6 the shorter answers were judged less complete (completeness 9.8 with no rules, 8.7 caveman, 8.1 token-diet).
 - New, opt-in: `./install.sh claude --read-filter`, a Claude Code hook that shortens large files Claude reads. On 12 blind tasks token-diet with it cost 22% less than full caveman and about the same as no rules; on caveman's 32 tasks, which we tuned on, 43% less than no rules (`token-diet/hooks/read_filter.py`, measured with rules r8).
-- The rules are unchanged. Candidate r4 was measured and not released: it cost more than r3.1 on our kit. Three candidates for more complete answers (r5–r7) were not released either: they were longer and harder to read, or not more complete. r8 was more complete and as readable, but cost 6% more on our coding tasks.
+- Candidate rules r4 was measured and not released: it cost more than r3.1 on our kit. Three candidates for more complete answers (r5–r7) were not released either: they were longer and harder to read, or not more complete. r8 was more complete and as readable, but cost 6% more on our coding tasks.
 
 ## 1.1.0
 - Rules r3.1: two-tier skill. Core `SKILL.md` ~350 tokens (was ~740) + `references/more.md` read only when needed. Decision questions name each option's key pros; "X vs Y" covers speed/memory/safety.

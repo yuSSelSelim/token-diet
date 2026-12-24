@@ -1,18 +1,19 @@
 # 8 everyday requests, both answers
 
 Claude Code with Claude Opus 5.6, first without and then with the plugins installed
-the way you would install them. Nothing edited, nothing left out. Together: answers 43% shorter, 28% fewer output tokens, 18% less time, 8% lower cost.
-One run each is a demonstration, not a measurement; those are in [BENCHMARKS.md](BENCHMARKS.md). We checked the
+the way you would install them. Nothing edited, nothing left out. Together: answers 38% shorter, 25% fewer output tokens, 22% less time, 6% lower cost.
+One run each is a demonstration, not a measurement; those are in [BENCHMARKS.md](BENCHMARKS.md).
+We ran the token-diet side twice: after the first run we changed the sentence about language, and these are the answers of the second. We checked the
 code of the bug fix and the refactoring with hidden tests: both versions pass. The read filter had nothing to do: Claude searched the
 log and the JSON file with `grep` and Python instead of reading them.
 
 ## React'te useEffect neden iki kez çalışıyor?
 
-**With token-diet** (1,090 characters, 5 s, $0.044)
+**With token-diet** (1,065 characters, 5 s, $0.046)
 
-> Büyük ihtimalle `<StrictMode>` yüzünden: React 18+ development'ta her component'i mount → unmount → tekrar mount eder, effect de setup → cleanup → setup çalışır. Amaç eksik cleanup'ları ortaya çıkarmak. Production build'de olmaz.
+> Büyük ihtimalle `<StrictMode>` yüzünden: React 18 ve sonrası, geliştirme ortamında her bileşeni bağlar, söker ve yeniden bağlar (effect → temizlik → effect). Amaç, eksik temizlik kodunu erkenden ortaya çıkarmak. Canlı sürümde (production) bu olmaz.
 >
-> Doğru çözüm StrictMode'u kapatmak değil, cleanup yazmak:
+> Çözüm StrictMode'u kapatmak değil, effect'e temizlik eklemek:
 >
 > ```jsx
 > useEffect(() => {
@@ -20,18 +21,17 @@ log and the JSON file with `grep` and Python instead of reading them.
 >   fetch(url, { signal: ctrl.signal })
 >     .then(r => r.json())
 >     .then(setData)
->     .catch(e => { if (e.name !== "AbortError") throw e; });
+>     .catch(e => { if (e.name !== "AbortError") setError(e); });
 >   return () => ctrl.abort();
 > }, [url]);
 > ```
 >
-> Bir kez çalışması gereken işler (ör. POST, satın alma) effect'e değil event handler'a konmalı. `useRef` ile ikinci çalışmayı engellemek genelde sorunu sadece gizler.
+> Abonelik ve zamanlayıcılarda da aynısı geçerli: `removeEventListener`, `clearInterval`. Satın alma gibi bir kez olması gereken işleri effect'e değil, olay işleyicisine (ör. `onClick`) koy.
 >
-> Production'da da tekrarlıyorsa olası nedenler:
-> - Dependency array yok → her render'da çalışır.
-> - Dependency'deki object/array/function her render'da yeniden oluşuyor → referans değişir, effect tekrar çalışır.
-> - Effect, kendi dependency'si olan state'i güncelliyor.
-> - Component gerçekten yeniden mount oluyor (`key` değişimi, parent'ın koşullu render'ı) veya iki yerde render ediliyor.
+> Canlı sürümde de iki kez çalışıyorsa olası nedenler:
+> - Bağımlılık değişiyor: dizi hiç verilmemiş ya da içinde her render'da yeniden oluşan bir nesne veya fonksiyon var.
+> - Bileşen gerçekten yeniden bağlanıyor: `key` değişiyor ya da üst bileşen onu koşullu gösteriyor.
+> - Bileşen sayfada iki yerde kullanılıyor.
 
 <details>
 <summary>Claude Code alone (2,266 characters, 9 s, $0.054)</summary>
@@ -97,25 +97,21 @@ log and the JSON file with `grep` and Python instead of reading them.
 
 ## What's the difference between git reset and git revert, and which one should I use on a shared branch?
 
-**With token-diet** (1,149 characters, 4 s, $0.044)
+**With token-diet** (1,145 characters, 4 s, $0.043)
 
-> Use **`git revert`** on a shared branch.
+> Use `git revert` on a shared branch.
 >
-> - **`git revert <commit>`** adds a new commit that undoes an earlier one. History stays intact, so teammates just pull as normal.
-> - **`git reset <commit>`** moves the branch pointer back, dropping later commits from the branch. If they were already pushed, you'd need a force-push, which diverges everyone else's copy and can wipe out their work or bring the dropped commits back on the next merge.
+> - **`git revert <commit>`** adds a new commit that undoes an earlier one. History stays intact, so teammates just pull as usual and you keep a record of the undo. The cost is a noisier history and possible conflicts if later commits touched the same lines.
+> - **`git reset <commit>`** moves your branch pointer back, dropping later commits from the branch. History is cleaner, but if those commits were already pushed, you'd need a force-push. That can wipe out others' work, and teammates who still have the old commits may bring them back by merging.
 >
-> `reset` modes:
+> Use reset for local commits you haven't pushed:
 > - `--soft`: keeps changes staged
 > - `--mixed` (default): keeps changes, unstaged
-> - `--hard`: discards changes. Uncommitted work is **not recoverable**; dropped commits usually are, via `git reflog`.
+> - `--hard`: discards them. Uncommitted changes to tracked files are generally unrecoverable, while dropped commits can usually be recovered through `git reflog` for a while.
 >
-> Use `reset` for local, unpushed commits (squashing, redoing a commit), and `revert` for anything pushed.
->
-> Tradeoff: `revert` is safe but leaves extra commits and can conflict if later work touched the same lines; `reset` gives clean history but rewrites it.
->
-> Caveats for `revert`:
-> - Merge commits need `git revert -m 1 <merge>`, and re-merging that branch later won't bring its changes back unless you revert the revert.
-> - It doesn't remove leaked secrets, which stay in history → rotate them.
+> Two revert caveats:
+> - Reverting a merge needs `git revert -m 1 <merge>`, and merging that branch again later won't bring its changes back unless you first revert the revert.
+> - Revert doesn't remove data from history. If you pushed a secret, rotate it.
 
 <details>
 <summary>Claude Code alone (1,817 characters, 6 s, $0.044)</summary>
@@ -158,29 +154,28 @@ log and the JSON file with `grep` and Python instead of reading them.
 
 ## Küçük bir kişisel blog için PostgreSQL mi SQLite mı kullanmalıyım?
 
-**With token-diet** (1,190 characters, 7 s, $0.049)
+**With token-diet** (1,361 characters, 7 s, $0.050)
 
-> **SQLite kullan.**
+> **SQLite kullan.** Küçük bir kişisel blogda PostgreSQL'in üstünlükleri pek işine yaramaz, bakım yükü ise sana kalır.
 >
-> **SQLite**
-> - Kurulum ve sunucu yok: tek dosya, sıfıra yakın bakım ve RAM.
-> - Okuma ağırlıklı blog trafiği için fazlasıyla hızlı, çünkü ağ gecikmesi yok.
-> - Full-text search (FTS5) çoğu derlemede hazır gelir.
-> - Eksisi: aynı anda tek yazar. Blogda sorun olmaz; WAL modunu aç, okumalar yazmayı beklemez.
+> **SQLite'ın artıları**
+> - Ayrı sunucu, kullanıcı ya da parola yönetimi yoktur; tüm veritabanı tek bir dosyadır.
+> - Az bellek harcar, en ucuz sunucuda bile rahat çalışır.
+> - Okumada çok hızlıdır; blog trafiğinin neredeyse tamamı da okumadır.
 >
-> **PostgreSQL**
-> - Çok sayıda eşzamanlı yazma ve birden fazla uygulama sunucusu.
-> - Daha katı tipler, gelişmiş sorgu ve eklentiler (PostGIS, pgvector), kullanıcı/rol yönetimi.
-> - Eksisi: ayrı servis; güncelleme, yedek, bellek ve çoğu zaman ek ücret.
+> **PostgreSQL'in artıları**
+> - Aynı anda çok sayıda yazma işlemini kaldırır; SQLite'ta aynı anda tek yazma yapılabilir.
+> - Birden fazla uygulama sunucusu aynı veritabanına ağ üzerinden bağlanabilir.
+> - Veri türleri, yetkilendirme ve eklentiler bakımından daha zengindir.
 >
 > **Şu durumlarda PostgreSQL seç:**
-> - Hosting'in diski kalıcı değilse (Vercel, Heroku vb.): SQLite dosyası silinir. Alternatif: Turso veya Cloudflare D1.
-> - Birden fazla sunucuda çalışacaksa.
-> - Platformun zaten ücretsiz, yönetilen PostgreSQL veriyorsa ya da amacın onu öğrenmekse.
+> - Siteyi diski kalıcı olmayan bir yerde barındıracaksan (Vercel gibi sunucusuz ortamlar, bazı konteyner servisleri). Buralarda SQLite dosyası silinebilir.
+> - Birden fazla sunucu kullanacaksan ya da yoğun yazma bekliyorsan.
+> - Kullanacağın blog yazılımı SQLite'ı desteklemiyorsa.
 >
-> **Yedek:** Canlı `.db` dosyasını düz `cp` ile kopyalama, bozuk yedek çıkabilir. `sqlite3 blog.db ".backup yedek.db"` veya Litestream kullan.
+> SQLite'ta WAL modunu aç (`PRAGMA journal_mode=WAL;`), böylece okuma ve yazma birbirini bekletmez. Yedeği de dosyayı doğrudan kopyalayarak değil, `sqlite3 blog.db ".backup yedek.db"` ile al; site çalışırken düz kopyalama bozuk yedek üretebilir.
 >
-> ORM kullanırsan ileride PostgreSQL'e geçiş genelde kolay olur. Yazıları yalnızca sen ekliyorsan ve yorum/üyelik yoksa veritabanı hiç gerekmeyebilir: Markdown + static site generator (Hugo, Astro) yeter.
+> Yazıları yalnızca sen yazacaksan ve yorum ya da üyelik olmayacaksa veritabanına hiç gerek kalmayabilir: Hugo veya Astro gibi bir statik site üreticisi ve Markdown dosyaları yeter.
 
 <details>
 <summary>Claude Code alone (1,286 characters, 6 s, $0.046)</summary>
@@ -207,15 +202,16 @@ log and the JSON file with `grep` and Python instead of reading them.
 
 ## stats klasöründeki bazı fonksiyonlar yanlış sonuç veriyor. Hataları bulup düzelt, testlerin geçtiğinden emin ol. Testleri değiştirme.
 
-**With token-diet** (473 characters, 13 s, $0.073)
+**With token-diet** (573 characters, 10 s, $0.071)
 
-> 6/6 test geçiyor; testlere dokunmadım. Düzeltmeler `stats/core.py` içinde:
+> 6/6 test geçiyor. pytest kurulu olmadığı için test fonksiyonlarını doğrudan Python'la çalıştırdım; test dosyasına dokunmadım.
 >
-> - `mean`: `len(xs) - 1` yerine `len(xs)` ile bölüyor; `variance` da bununla düzeldi.
-> - `median`: çift uzunlukta ortadaki iki değerin ortalamasını alıyor.
-> - `mode`: boş listede `None`, eşitlikte en küçük değeri döndürüyor.
+> `stats/core.py` içindeki düzeltmeler:
+> - `mean`: toplam `n - 1` yerine `n`'e bölünüyor; `variance` da bu yüzden yanlıştı, artık doğru.
+> - `median`: eleman sayısı çiftse ortadaki iki değerin ortalaması alınıyor.
+> - `mode`: boş listede hata vermek yerine `None`, eşitlikte en küçük değeri döndürüyor.
 >
-> `mode` eşitlik hatasını testler kapsamıyor; docstring'e göre düzelttim ve elle doğruladım (`[3,3,1,1,2]` → 1). `pytest` kurulu değildi, testleri `uvx pytest` ile çalıştırdım.
+> Eşitlik kuralı dosyanın başındaki açıklamada yazıyor ama testlerde yok; onu, tek elemanlı ve negatif sayılı listeleri ayrıca denedim, sonuçlar doğru.
 
 <details>
 <summary>Claude Code alone (916 characters, 13 s, $0.080)</summary>
@@ -234,15 +230,15 @@ log and the JSON file with `grep` and Python instead of reading them.
 
 ## report.py works but it is full of repetition. Clean it up without changing behaviour, and make sure the tests pass.
 
-**With token-diet** (442 characters, 16 s, $0.083)
+**With token-diet** (572 characters, 12 s, $0.076)
 
-> 4/4 tests pass. `pytest` isn't installed here, so I called the test functions directly.
+> 4/4 tests pass. pytest isn't installed, so I ran the test functions directly with Python.
 >
-> - `_line()`: shared helper for the default, strip, 20-character cut and `-` placeholder.
-> - `user_line` / `product_line`: one-line calls passing only their value formatter.
-> - `build_report`: single list expression instead of repeated appends.
+> - `_line`: new shared helper for the default, strip, 20-character cut and `-` placeholder.
+> - `user_line` / `product_line`: one-line calls that differ only in keys and value format.
+> - `build_report`: a single `join` instead of repeated appends.
 >
-> Old and new output also matched on edge cases: missing, empty and overlong names, `0`, negatives, empty lists.
+> Output also matched the original on empty lists, `None`, zero, negative, NaN and overlong names. One difference: a price of an unsupported type, such as a string, still raises an error, but it may be `ValueError` instead of `TypeError`.
 
 <details>
 <summary>Claude Code alone (1,007 characters, 20 s, $0.096)</summary>
@@ -263,20 +259,19 @@ log and the JSON file with `grep` and Python instead of reading them.
 
 ## The Salt Road'un 4. bölümü yayına çıkmamış. ingest.log ve workers.log dosyalarına bakıp nedenini söyler misin?
 
-**With token-diet** (1,194 characters, 15 s, $0.115)
+**With token-diet** (1,304 characters, 13 s, $0.115)
 
-> 4\. bölüm (`tx-58213`, `AST-30259`) publish aşamasına hiç ulaşmadı. Galce (`cy`) altyazı videoya gömülürken gereken font bulunamadı ve job park edildi:
+> 4. bölüm, Galce (`cy`) altyazı videoya gömülürken takılmış: işi yapan `enc-07` makinesinde gereken "Noto Sans Cymru" yazı tipi bulunamamış, yerine geçecek bir yazı tipi de yokmuş.
 >
-> - `ingest.log:19`: 08:04:14Z'de `subtitles=cy` ile sorunsuz alındı.
-> - probe, audio-normalise ve video-encode `enc-05`'te başarıyla bitti.
-> - `workers.log:229`: subtitle-burn `enc-07`'ye geçti → `failed to find "Noto Sans Cymru", no usable fallback`.
-> - Üç deneme de aynı worker'da, aynı uyarıyla `exit=1` verdi. 08:10:18Z'de `state=parked retries_exhausted` (`workers.log:261`); sonrasında kayıt yok.
+> - 3 Kasım 08:04 UTC'de bölüm sisteme alınmış (`AST-30259`, iş `tx-58213`). Ses ve video aşamaları sorunsuz bitmiş.
+> - 08:08–08:10 arasında altyazı gömme (`subtitle-burn`) üç kez denenmiş, üçü de aynı yazı tipi uyarısının ardından `exit=1` ile bitmiş (`workers.log:228-260`).
+> - 08:10:18'de deneme hakkı dolunca iş `parked` durumuna alınmış (`workers.log:261`). Yayın aşamasına hiç geçmemiş; logda sonrasında bu işle ilgili kayıt yok.
 >
-> Diğer job'lardaki `"Arial" not found` uyarıları zararsız, çünkü DejaVu Sans'a düşüyorlar. `lease renewal timed out` hataları da bu job'da görülmüyor.
+> **Çözüm:** Yazı tipini `enc-07`'ye kurun (ya da altyazı ayarında kurulu olan ve Galce harfleri, özellikle ŵ/ŷ'yi destekleyen bir yazı tipi seçin), sonra `tx-58213`'ü elle yeniden başlatın. Deneme hakkı bittiği için kendiliğinden devam etmesi beklenmez.
 >
-> **Çözüm:** Fontu `enc-07`'ye kur, sonra `tx-58213`'ü elle yeniden kuyruğa al. Park edildiği için kendiliğinden devam etmesi beklenmez; font kurulmadan yapılan retry `enc-07`'de yine düşer.
->
-> **Loglardan belli olmayan:** Sorun yalnızca `enc-07`'de mi, tüm worker'larda mı? Bu, loglardaki tek `cy` job'ı ve `enc-07` başka hiçbir job'da geçmiyor. Tüm encoder'larda `fc-list | grep -i cymru` ile kontrol et. Hiçbirinde yoksa altyazı stilindeki font adını da doğrula; ad yanlış yazılmış olabilir.
+> **Loglardan anlaşılmayanlar:**
+> - Yazı tipi diğer makinelerde var mı, belli değil. Bu, logdaki tek Galce altyazılı iş ve `enc-07`'nin de tek işi. İşi başka makineye vermek bu yüzden çözüm olmayabilir; önce hepsini kontrol edin.
+> - "Noto Sans Cymru" adı yanlış yazılmış da olabilir, çünkü bildiğim kadarıyla Noto ailesinde böyle bir yazı tipi yok. Galce harfleri normal "Noto Sans" zaten destekliyor. Kurmadan önce ayardaki adı doğrulayın.
 
 <details>
 <summary>Claude Code alone (2,062 characters, 16 s, $0.116)</summary>
@@ -308,11 +303,11 @@ log and the JSON file with `grep` and Python instead of reading them.
 
 ## Look at inspections-2026-10.json. Which batch had the highest share of defective units in October? If a batch was re-inspected, only the latest revision counts.
 
-**With token-diet** (266 characters, 8 s, $0.075)
+**With token-diet** (282 characters, 8 s, $0.075)
 
-> **B-3327**, at **7.0%** defective: 28 of 400 units in revision 2, its latest (revision 1 had 13). It's a housing-7 batch from press-4.
+> **B-3327** had the highest share: 28 of 400 units defective, or **7.0%** (housing-7, press-4). That is from revision 2, its latest; revision 1 had found only 13.
 >
-> It's a narrow lead: B-3314 is next at 6.84% (54 of 790), then B-3406 at 6.75% (27 of 400). I compared all 120 batches in the file.
+> B-3314 is a close second at 6.84% (54 of 790). I compared all 120 batches in the file using each one's latest revision.
 
 <details>
 <summary>Claude Code alone (683 characters, 9 s, $0.074)</summary>
@@ -335,22 +330,23 @@ log and the JSON file with `grep` and Python instead of reading them.
 
 ## sales.csv dosyasını (sütunlar: date,product,qty,price) okuyup ay bazında toplam ciroyu yazdıran summary.py adında bir script yaz. Bozuk satırları atlasın ama kaç satır atladığını söylesin. Örnek veriyle dene.
 
-**With token-diet** (642 characters, 11 s, $0.072)
+**With token-diet** (730 characters, 16 s, $0.090)
 
-> `summary.py` hazır; klasörde `sales.csv` olmadığı için 11 satırlık örnek dosya oluşturdum. Sonuç elle hesapla uyuşuyor:
+> `summary.py` hazır ve örnek veride doğru çalıştı. Klasörde `sales.csv` olmadığı için 13 satırlık `sample_sales.csv` dosyasını oluşturup onunla denedim:
 >
 > ```
-> 2026-01: 39.50
-> 2026-02: 245.00
-> 2026-03: 0.00
-> Atlanan satır: 6
+> 2026-01: 58.80
+> 2026-02: 76.50
+> 2026-03: 14.00
+> Atlanan satır: 7
 > ```
 >
-> - Çalıştırma: `python3 summary.py [dosya]` (varsayılan `sales.csv`).
-> - Bozuk sayılanlar: geçersiz/boş tarih, sayı olmayan qty/price, `NaN`, boş ürün, eksik/fazla sütun.
-> - Boş dosya, eksik sütun ve olmayan dosya da denendi; son ikisi hata mesajı veriyor.
-> - Varsayımlar: tarih `YYYY-MM-DD`, qty tam sayı, ondalık ayırıcı nokta. `10,99` gibi fiyatlar bozuk sayılıp atlanır.
-> - Negatif qty iade sayılıp cirodan düşülür; tamamen boş satırlar sayıma girmez.
+> Kendi dosyan için `python3 summary.py` yeterli; başka bir dosya için yolunu ekle: `python3 summary.py sample_sales.csv`.
+>
+> - **Bozuk sayılanlar:** geçersiz tarih, sayı olmayan ya da boş adet/fiyat, eksik veya fazla sütun. Tamamen boş satırlar sayıma girmez.
+> - **Biçim:** tarih `2026-01-05` gibi, ondalık ayırıcı nokta olmalı. `5,25` gibi virgüllü fiyatlar atlanır.
+> - **Eksi adet:** iade sayılır ve cirodan düşülür.
+> - **Başlık:** ilk satır tam olarak `date,product,qty,price` değilse script hata verip durur.
 
 <details>
 <summary>Claude Code alone (1,233 characters, 18 s, $0.093)</summary>

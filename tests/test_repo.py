@@ -106,9 +106,17 @@ def _shipped_rules():
         return body + "\n<!-- references/more.md -->\n" + f.read()
 
 
-def test_shipped_rules_are_exactly_the_benchmarked_rules():
+# r9 is r3.1 with one sentence changed. Nothing else may differ from the benchmarked text.
+R9 = ("briefly, in natural sentences and the everyday words its speakers use; "
+      "keep English only for code, names and terms with no common word there.")
+R31 = "briefly; technical terms stay English."
+
+
+def test_shipped_rules_are_the_benchmarked_rules_but_for_one_sentence():
+    rules = _shipped_rules()
+    assert rules.count(R9) == 1
     with open(os.path.join(ROOT, "results", "rules-r3.1-as-benchmarked.md"), encoding="utf-8") as f:
-        assert _shipped_rules() == f.read(), "SKILL.md or references changed since the r3.1 benchmark"
+        assert rules.replace(R9, R31) == f.read(), "SKILL.md or references changed since the r3.1 benchmark"
 
 
 def test_repeats_table_and_claims_match_csv():
@@ -360,15 +368,19 @@ def test_hero_table_is_current():
 def test_opus56_tables_and_claims_match_csv():
     ev, tr, kit, judge, fresh, v3 = map(opus56.load, ("evals", "trim2", "kit", "judge", "fresh", "fresh-v3"))
     assert (len(ev), len(tr), len(kit), len(judge), len(fresh), len(v3)) == (300, 224, 105, 150, 108, 200)
-    more = sum(len(opus56.load(name)) for name in ("fresh-v4", "trim2-v4", "kit-r8"))
+    more = sum(len(opus56.load(name)) for name in ("fresh-v4", "trim2-v4", "kit-r8", "kit-r9"))
     assert f"{len(ev) + len(tr) + len(kit) + len(fresh) + len(v3) + more} measured runs" in readme()
     r8 = opus56.load("kit-r8")
     m = opus56.means(r8, "task", "condition", "cost_usd")
     assert f"cost {opus56.pct(m, 'rules r8', 'rules r3.1')}% more than r3.1 on our 4 coding tasks" in readme()
     assert all(opus56.kit_ok(r) for r in r8)
+    r9 = opus56.load("kit-r9")
+    m = opus56.means(r9, "task", "condition", "cost_usd")
+    assert len(r9) == 12 and all(opus56.kit_ok(r) for r in r9)
     with open(os.path.join(ROOT, "bench-independent", "PROTOCOL.md"), encoding="utf-8") as f:
         protocol = f.read()
     assert all(t in protocol for t in (opus56.fresh_table(), *opus56.v3_tables(), opus56.v4_table()))
+    assert f"cost {opus56.fmt(opus56.change(m, 'rules r9', 'rules r3.1'))}" in protocol
     price = {"input_tokens": 4.0, "cache_creation_tokens": 8.0, "cache_read_tokens": 0.20, "output_tokens": 20.0}
     for r in kit:  # recorded bill equals list price, so no turn is counted twice
         assert abs(sum(int(r[k]) * v for k, v in price.items()) / 1e6 - float(r["cost_usd"])) < 2e-3
@@ -380,7 +392,9 @@ def test_opus56_tables_and_claims_match_csv():
 
 
 def test_opus56_benchmarked_the_released_rules():
-    with open(os.path.join(ROOT, "bench-independent", "rules", "token-diet-r3.1.md"), encoding="utf-8") as f:
-        benchmarked = f.read()
-    with open(os.path.join(ROOT, "token-diet", "SKILL.md"), encoding="utf-8") as f:
-        assert f.read() == benchmarked
+    texts = []
+    for path in ("token-diet/SKILL.md", "bench-independent/rules/token-diet-r9.md",
+                 "bench-independent/rules/token-diet-r3.1.md"):
+        with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+            texts.append(f.read())
+    assert texts[0] == texts[1] and texts[1].replace(R9, R31) == texts[2]

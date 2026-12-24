@@ -1,0 +1,13 @@
+task,condition,rep,turns,model,answer_tokens,input_tokens,cache_creation_tokens,cache_read_tokens,output_tokens,billed_tokens,cost_usd,num_turns,keywords,visible,hidden,code_lines,error
+refactor,rules r3.1,1,1,claude-opus-5-6,138,6,5918,67262,1307,74493,0.069206,4,,4,5,9,
+refactor,rules r9,1,1,claude-opus-5-6,162,6,6030,67198,1483,74717,0.073274,4,,4,5,9,
+debug,rules r3.1,1,1,claude-opus-5-6,184,8,6164,91609,1061,98842,0.070394,4,,6,5,,
+debug,rules r9,1,1,claude-opus-5-6,206,6,6362,67999,1078,75445,0.066994,4,,6,5,,
+tradebot,rules r3.1,1,1,claude-opus-5-6,331,8,8869,93655,2028,104560,0.103668,4,,8,7,,
+tradebot,rules r9,1,1,claude-opus-5-6,335,8,9029,93548,2280,104865,0.109487,4,,8,7,,
+refactor,rules r3.1,2,1,claude-opus-5-6,113,6,6181,67474,1293,74954,0.070284,4,,4,5,9,
+refactor,rules r9,2,1,claude-opus-5-6,167,6,5848,67206,1311,74371,0.068925,4,,4,5,9,
+debug,rules r3.1,2,1,claude-opus-5-6,221,6,6358,67999,1122,75485,0.067854,4,,6,5,,
+debug,rules r9,2,1,claude-opus-5-6,217,6,6349,67999,1132,75486,0.068009,4,,6,5,,
+tradebot,rules r3.1,2,1,claude-opus-5-6,333,8,8790,93455,2072,104325,0.104113,4,,8,7,,
+tradebot,rules r9,2,1,claude-opus-5-6,344,8,8919,93523,2221,104671,0.107752,4,,8,7,,

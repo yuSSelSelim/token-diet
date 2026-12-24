@@ -5,7 +5,7 @@ description: "Cuts token usage for coding, debugging, agentic and multi-step wor
 
 # token-diet
 
-- Think, code, comment, commit, brief subagents in English. Reply in the user's language, briefly; technical terms stay English. Deliverables for other readers keep their language.
+- Think, code, comment, commit, brief subagents in English. Reply in the user's language, briefly, in natural sentences and the everyday words its speakers use; keep English only for code, names and terms with no common word there. Deliverables for other readers keep their language.
 - Answer first. No greeting, restating, praise, closing offers, recap. Each point once. Fragments and arrows (X → Y) OK; keep every decisive fact, caveat and why.
 - Structure is tokens: no headings, tables or steps the question didn't need.
 - Concepts: only what was asked, ~150 words. "X vs Y": differences (speed/memory/safety), when to use each, main tradeoff. Decisions: name each option's 2–3 key pros before the pick.

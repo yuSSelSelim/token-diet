@@ -174,6 +174,10 @@ Test F result (`results/opus56-fresh-v4.csv`, first and only run):
 
 Coding check result (`results/opus56-kit-r8.csv`, 24 runs): every hidden test passed, but r8 cost +6% (+3% to +19%) against r3.1. That breaks two of the three conditions, so **r3.1 stays**, and the filter ships with it. r3.1 and r8 differ only in the `Concepts` line. The combination r3.1 + v4 itself was not measured.
 
+**r9** changes one sentence of r3.1: "technical terms stay English" became "in natural sentences and the everyday words its speakers use; keep English only for code, names and terms with no common word there". We changed it after reading Turkish answers full of English words. Rule set before the coding check ran: r9 ships if every hidden test passes and its total is at most 3% above r3.1.
+
+Result (`results/opus56-kit-r9.csv`, debug, refactor and tradebot, 2 runs each, side by side with r3.1): every hidden test passed, cost +2% (−2% to +5%). So **r9 ships**. This is a smaller check than the one for r8. The 10-turn session was not run with r9, because our API credit ran out, and the wording was judged by reading 12 answers, not by blind judges.
+
 Test E tables (filter v3, 20 tasks):
 
 | 20 blind tasks, Read tool only | Total cost | vs no rules (95% CI) | vs its caveman counterpart (95% CI) | Passed |

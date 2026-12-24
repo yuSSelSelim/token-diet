@@ -44,7 +44,7 @@ The skill targets coding, debugging and multi-step work. For quick chat question
 
 - **Replies get to the point.** The answer comes first, in your language, without greeting, recap or offers. On 10 developer questions the answers were half as long as Claude's own.
 - **Coding costs less.** On our 7 tasks, 14% less than plain Claude Opus 5.6 and 16% less than [caveman](https://github.com/JuliusBrussee/caveman). Every coding run passed its tests.
-- **Your language stays yours.** Claude thinks and codes in English, where tokens are cheaper, and answers you in Turkish, German, Arabic, Hindi or whatever you write.
+- **Your language stays yours.** Claude thinks and codes in English, where tokens are cheaper, and answers you in Turkish, German, Arabic, Hindi or whatever you write, in everyday words instead of a mix with English jargon.
 
 ## When it doesn't help
 
@@ -64,7 +64,7 @@ We ran these tests ourselves and publish everything, including the five rule set
 | Read less | ≤ 6 tool calls on small tasks; batched reads; capped test output |
 | Never cut quality | Always verify; edge cases; full detail for security and irreversible steps |
 
-The core rule file is ~350 tokens, o200k (1.0.0: ~740; Chisle: ~755). `references/more.md` (~230 tokens) is read only for large repos, subagents, long projects or measuring.
+The core rule file is ~370 tokens, o200k (1.0.0: ~740; Chisle: ~755). `references/more.md` (~230 tokens) is read only for large repos, subagents, long projects or measuring.
 
 ## Compress your CLAUDE.md
 

@@ -39,9 +39,10 @@ TASKS = {
                                       (BENCH / "long/steps.txt").read_text(encoding="utf-8").splitlines() if ln.strip()]),
 }
 CONDS = {"No rules": None, "caveman (skill+proxy)": "caveman.md", "caveman (shipped defaults)": "caveman.md",
-         "rules r3.1": "token-diet-r3.1.md", "rules r4": "token-diet-r4.md", "rules r8": "token-diet-r8.md"}
+         "rules r3.1": "token-diet-r3.1.md", "rules r4": "token-diet-r4.md", "rules r8": "token-diet-r8.md",
+         "rules r9": "token-diet-r9.md"}
 SHORT = {"No rules": "No", "caveman (skill+proxy)": "caveman", "caveman (shipped defaults)": "caveman-default",
-         "rules r3.1": "rules-r3.1", "rules r4": "rules-r4", "rules r8": "rules-r8"}
+         "rules r3.1": "rules-r3.1", "rules r4": "rules-r4", "rules r8": "rules-r8", "rules r9": "rules-r9"}
 TOK = ("input_tokens", "cache_creation_tokens", "cache_read_tokens", "output_tokens")
 FIELDS = ["task", "condition", "rep", "turns", "model", "answer_tokens", *TOK, "billed_tokens", "cost_usd",
           "num_turns", "keywords", "visible", "hidden", "code_lines", "error"]

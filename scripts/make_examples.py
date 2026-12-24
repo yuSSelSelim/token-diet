@@ -25,7 +25,8 @@ def page():
 Claude Code with Claude Opus 5.6, first without and then with the plugins installed
 the way you would install them. Nothing edited, nothing left out. Together: answers {-t['answer']}% shorter, {-t['output_tokens']}% fewer output tokens, \
 {-t['seconds']}% less time, {-t['cost_usd']}% lower cost.
-One run each is a demonstration, not a measurement; those are in [BENCHMARKS.md](BENCHMARKS.md). We checked the
+One run each is a demonstration, not a measurement; those are in [BENCHMARKS.md](BENCHMARKS.md).
+We ran the token-diet side twice: after the first run we changed the sentence about language, and these are the answers of the second. We checked the
 code of the bug fix and the refactoring with hidden tests: both versions pass. The read filter had nothing to do: Claude searched the
 log and the JSON file with `grep` and Python instead of reading them.
 """]
