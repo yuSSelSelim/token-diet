@@ -110,6 +110,23 @@ def v4_table():
     return "\n".join(out)
 
 
+def v4_big():
+    """Test B with r8 + filter v4, cache writes priced like the recorded arms (1-hour cache, $8 per million tokens)."""
+    price = {"provider_input_tokens": 4, "provider_cache_write_tokens": 8, "provider_cache_read_tokens": 0.2, "provider_output_tokens": 20}
+    ours = [{**r, "cost_usd": sum(float(r[k]) * v for k, v in price.items()) / 1e6} for r in load("trim2-v4")]
+    return means(load("trim2") + ours, "task", "arm", "cost_usd"), sum(int(r["passed"]) for r in ours)
+
+
+def v4_big_table():
+    m, passed = v4_big()
+    a = "token-diet r8 + read filter v4"
+    return "\n".join((
+        "| caveman's 32 tasks, which we tuned the filter on | Total cost | vs no rules (95% CI) | vs caveman full (95% CI) "
+        "| vs caveman proxy (95% CI) | Passed |", "|---|---:|---:|---:|---:|---:|",
+        f"| {a} | ${sum(m[a].values()):.2f} | {fmt(change(m, a, 'none'))} | {fmt(change(m, a, 'caveman full'))} | "
+        f"{fmt(change(m, a, 'caveman proxy'))} | {passed}/{len(m[a])} |"))
+
+
 KIT = [("listtuple", "chat: list vs tuple"), ("gitmerge", "chat: git merge vs rebase"), ("redux", "chat: Redux vs Zustand"),
        ("tradebot", "code: fix 7 bugs"), ("debug", "code: debug"), ("refactor", "code: refactor"),
        ("long_session", "10-turn coding session")]
@@ -152,7 +169,8 @@ def claims():
     full = means(load("judge"), "prompt", "arm", "complete")
     big = means(tr, "task", "arm", "cost_usd")
     cost = means(kit, "task", "condition", "cost_usd")
-    blind = means([r for r in load("fresh-v3") if r["mode"] == "read"], "task", "arm", "cost_usd")
+    blind = means(load("fresh-v4"), "task", "arm", "cost_usd")
+    v4, tuned = "token-diet r8 + read filter v4", v4_big()[0]
     r3, none, cav = "rules r3.1", "No rules", "caveman (shipped defaults)"
     cheaper = sum(cost[r3][t] < cost[none][t] for t in cost[r3])
     return [
@@ -162,9 +180,10 @@ def claims():
         f"cheaper than no rules on {cheaper} of 7 tasks",
         f"its proxy cut cost by {-pct(big, 'caveman proxy', 'none')}%, while token-diet cost "
         f"{pct(big, 'token-diet r3.1', 'none')}% more than no rules",
-        f"caveman's proxy cost {pct(blind, 'caveman proxy', none)}% more than no rules and full caveman "
-        f"{pct(blind, 'caveman full', none)}% more",
-        f"cost {-pct(blind, 'token-diet r3.1 + read filter', 'caveman full')}% less than full caveman there",
+        f"cost {-pct(blind, v4, 'caveman full')}% less than full caveman",
+        f"the {-pct(blind, v4, none)}% difference to no rules is within the noise",
+        f"cost {-pct(tuned, v4, 'none')}% less than no rules, level with full caveman and "
+        f"{pct(tuned, v4, 'caveman proxy')}% more than caveman's proxy alone",
         f"answers were {-pct(out, 'token-diet-r3.1', 'caveman')}% shorter than caveman's and "
         f"{-pct(out, 'token-diet-r3.1', 'none')}% shorter than no rules",
         "completeness " + ", ".join(f"{sum(full[a].values()) / len(full[a]):.1f} {n}" for a, n in (
@@ -173,4 +192,4 @@ def claims():
 
 
 if __name__ == "__main__":
-    print("\n\n".join((evals_table(), trim2_table(), fresh_table(), *v3_tables(), v4_table(), kit_table(), "\n".join(claims()))))
+    print("\n\n".join((evals_table(), trim2_table(), fresh_table(), *v3_tables(), v4_table(), v4_big_table(), kit_table(), "\n".join(claims()))))

@@ -10,8 +10,12 @@ from conftest import ROOT
 
 
 def readme():
-    with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as f:
-        return f.read()
+    """The README and the pages its details moved to."""
+    text = []
+    for name in ("README.md", "docs/BENCHMARKS.md", "docs/HOOKS.md"):
+        with open(os.path.join(ROOT, name), encoding="utf-8") as f:
+            text.append(f.read())
+    return "\n".join(text)
 
 
 def test_readme_tables_match_csv():
@@ -60,8 +64,12 @@ def test_german_totals_claim():
 
 
 def test_relative_links_exist():
-    for target in re.findall(r"\]\(((?!https?://|#|\.\./)[^)]+)\)", readme()):
-        assert os.path.exists(os.path.join(ROOT, target)), target
+    for page in ("README.md", "docs/BENCHMARKS.md", "docs/HOOKS.md", "docs/EXAMPLES.md"):
+        with open(os.path.join(ROOT, page), encoding="utf-8") as f:
+            links = re.findall(r"\]\((?!https?:|#)([^)#\s]+)(?:#[^)]*)?\)", f.read())
+        for link in links:
+            if not link.startswith("../../"):  # GitHub pages such as releases and issues
+                assert os.path.exists(os.path.join(ROOT, os.path.dirname(page), link)), (page, link)
 
 
 def test_build_produces_valid_skill_zip(tmp_path):
@@ -352,12 +360,21 @@ def test_hero_table_is_current():
 def test_opus56_tables_and_claims_match_csv():
     ev, tr, kit, judge, fresh, v3 = map(opus56.load, ("evals", "trim2", "kit", "judge", "fresh", "fresh-v3"))
     assert (len(ev), len(tr), len(kit), len(judge), len(fresh), len(v3)) == (300, 224, 105, 150, 108, 200)
-    assert f"{len(ev) + len(tr) + len(kit) + len(fresh) + len(v3)} measured runs" in readme()
+    more = sum(len(opus56.load(name)) for name in ("fresh-v4", "trim2-v4", "kit-r8"))
+    assert f"{len(ev) + len(tr) + len(kit) + len(fresh) + len(v3) + more} measured runs" in readme()
+    r8 = opus56.load("kit-r8")
+    m = opus56.means(r8, "task", "condition", "cost_usd")
+    assert f"cost {opus56.pct(m, 'rules r8', 'rules r3.1')}% more than r3.1 on our 4 coding tasks" in readme()
+    assert all(opus56.kit_ok(r) for r in r8)
+    with open(os.path.join(ROOT, "bench-independent", "PROTOCOL.md"), encoding="utf-8") as f:
+        protocol = f.read()
+    assert all(t in protocol for t in (opus56.fresh_table(), *opus56.v3_tables(), opus56.v4_table()))
     price = {"input_tokens": 4.0, "cache_creation_tokens": 8.0, "cache_read_tokens": 0.20, "output_tokens": 20.0}
     for r in kit:  # recorded bill equals list price, so no turn is counted twice
         assert abs(sum(int(r[k]) * v for k, v in price.items()) / 1e6 - float(r["cost_usd"])) < 2e-3
     assert all(opus56.kit_ok(r) for r in kit if r["task"] in opus56.FULL)
-    for part in (opus56.evals_table(), opus56.trim2_table(), *opus56.v3_tables(), opus56.kit_table(),
+    for part in (opus56.evals_table(), opus56.trim2_table(), opus56.v4_table(), opus56.v4_big_table(),
+                 opus56.kit_table(),
                  *opus56.claims()):
         assert part in readme(), part
 

@@ -1,0 +1,93 @@
+{
+  "name": "token-diet",
+  "description": "Shorter replies in your own language and cheaper coding sessions, without a proxy.",
+  "owner": {
+    "name": "yuSSelSelim",
+    "url": "https://github.com/yuSSelSelim"
+  },
+  "plugins": [
+    {
+      "name": "token-diet",
+      "description": "Always on: Claude replies briefly in your language, reads less and writes only the code that is needed.",
+      "source": "./",
+      "strict": false,
+      "author": {
+        "name": "yuSSelSelim",
+        "url": "https://github.com/yuSSelSelim"
+      },
+      "homepage": "https://github.com/yuSSelSelim/token-diet",
+      "license": "MIT",
+      "category": "productivity",
+      "skills": [
+        "./token-diet"
+      ],
+      "hooks": {
+        "SessionStart": [
+          {
+            "matcher": "startup|clear|compact",
+            "hooks": [
+              {
+                "type": "command",
+                "timeout": 10,
+                "command": "echo \"token-diet is on for this session. Follow these rules now; the token-diet skill need not be loaded. References are in ${CLAUDE_PLUGIN_ROOT}/token-diet. If the user says to stop token-diet, stop.\" && tail -n +5 \"${CLAUDE_PLUGIN_ROOT}/token-diet/SKILL.md\""
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "read-filter",
+      "description": "Shortens long logs, JSON and source files to what your request needs before Claude reads them. Local, no proxy. /read-filter:stats shows what it kept out.",
+      "source": "./",
+      "strict": false,
+      "author": {
+        "name": "yuSSelSelim",
+        "url": "https://github.com/yuSSelSelim"
+      },
+      "homepage": "https://github.com/yuSSelSelim/token-diet",
+      "license": "MIT",
+      "category": "productivity",
+      "hooks": {
+        "UserPromptSubmit": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/token-diet/hooks/read_hook.py\"",
+                "timeout": 10
+              }
+            ]
+          }
+        ],
+        "PreToolUse": [
+          {
+            "matcher": "Write|Read",
+            "hooks": [
+              {
+                "type": "command",
+                "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/token-diet/hooks/read_hook.py\"",
+                "timeout": 10
+              }
+            ]
+          }
+        ],
+        "PostToolUse": [
+          {
+            "matcher": "Read|Bash",
+            "hooks": [
+              {
+                "type": "command",
+                "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/token-diet/hooks/read_hook.py\"",
+                "timeout": 10
+              }
+            ]
+          }
+        ]
+      },
+      "skills": [
+        "./plugin/stats"
+      ]
+    }
+  ]
+}

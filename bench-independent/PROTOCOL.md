@@ -172,9 +172,29 @@ Test F result (`results/opus56-fresh-v4.csv`, first and only run):
 
 **Coding check for r8**, written before it ran: r3.1 and r8 side by side on the 4 coding tasks of our kit (debug, refactor, tradebot, 10-turn session), 3 runs each, no hooks. r8 replaces r3.1 only if every hidden test passes, its total is at most 5% above r3.1, and the interval isn't entirely above zero. Otherwise r3.1 stays and the read filter ships with it.
 
+Coding check result (`results/opus56-kit-r8.csv`, 24 runs): every hidden test passed, but r8 cost +6% (+3% to +19%) against r3.1. That breaks two of the three conditions, so **r3.1 stays**, and the filter ships with it. r3.1 and r8 differ only in the `Concepts` line. The combination r3.1 + v4 itself was not measured.
+
+Test E tables (filter v3, 20 tasks):
+
+| 20 blind tasks, Read tool only | Total cost | vs no rules (95% CI) | vs its caveman counterpart (95% CI) | Passed |
+|---|---:|---:|---:|---:|
+| No rules | $3.36 | — | — | 20/20 |
+| caveman proxy | $3.71 | +10% (+1% to +18%) | — | 20/20 |
+| read filter | $3.37 | 0% (−7% to +7%) | −9% (−16% to −1%) | 20/20 |
+| caveman full | $4.04 | +20% (+11% to +27%) | — | 20/20 |
+| token-diet r3.1 + read filter | $3.47 | +3% (−4% to +9%) | −14% (−20% to −7%) | 20/20 |
+
+| 20 blind tasks, all reading tools | Total cost | vs no rules (95% CI) | vs its caveman counterpart (95% CI) | Passed |
+|---|---:|---:|---:|---:|
+| No rules | $2.07 | — | — | 20/20 |
+| caveman proxy | $1.83 | −11% (−25% to +3%) | — | 20/20 |
+| read filter | $1.94 | −6% (−19% to +7%) | +6% (−4% to +16%) | 20/20 |
+| caveman full | $2.07 | 0% (−15% to +19%) | — | 20/20 |
+| token-diet r3.1 + read filter | $1.90 | −8% (−18% to +2%) | −8% (−19% to +4%) | 20/20 |
+
 ## Re-run it
 
-Needs Claude Code (logged in), Go 1.26, Python 3.10+ with `tiktoken` and `pytest`, and the agy CLI for the judge. The measured runs came to roughly $94 at Opus 5.6 list price.
+Needs Claude Code (logged in), Go 1.26, Python 3.10+ with `tiktoken` and `pytest`, and the agy CLI for the judge. The measured runs came to roughly $105 at Opus 5.6 list price.
 
 ```bash
 git clone https://github.com/JuliusBrussee/caveman cave && git -C cave checkout 95227c7
@@ -192,7 +212,10 @@ python bench-independent/fresh/make_tasks.py out/fresh-tasks                    
 for m in "read --reps 2" "free --reps 1"; do python bench-independent/run_fresh.py out/fresh-tasks out/d --proxy ./caveman-proxy --mcp ./caveman-mcp --mode ${=m} --hook bench-independent/read_filter_v2.py --arms none,caveman,token-diet; done   # test D (zsh)
 mkdir -p out/e-tasks                                                                                       # test E tasks
 for k in a b; do python bench-independent/fresh/make_tasks_$k.py out/e-$k; for t in out/e-$k/*/; do cp -r "$t" "out/e-tasks/$k-$(basename "$t")"; done; done
-for m in read free; do python bench-independent/run_fresh.py out/e-tasks out/e --proxy ./caveman-proxy --mcp ./caveman-mcp --mode $m --reps 1; done   # test E
+for m in read free; do python bench-independent/run_fresh.py out/e-tasks out/e --proxy ./caveman-proxy --mcp ./caveman-mcp --mode $m --reps 1 --hook bench-independent/read_filter_v3.py; done   # test E
+python bench-independent/fresh/make_tasks_c.py out/f-tasks                                                 # test F
+python bench-independent/run_fresh.py out/f-tasks out/f --proxy ./caveman-proxy --mcp ./caveman-mcp --mode read --reps 1 --hook bench-independent/read_filter_v4.py --rules bench-independent/rules/token-diet-r8.md --arms none,caveman-full,token-diet
+python bench-independent/run_kit.py bench-independent/rules out/k --tasks debug,refactor,tradebot,long_session --conds "rules r3.1,rules r8"   # coding check
 python bench-independent/collect.py cave out && python bench-independent/judge.py cave out/judge
 python bench-independent/report.py                                                                         # the README tables
 ```
