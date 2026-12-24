@@ -7,4 +7,5 @@ ignore = ["E731"]
 
 [lint.per-file-ignores]
 "bench-independent/*" = ["E501"]  # benchmark prompts and table rows
+"token-diet/hooks/read_filter.py" = ["E501"]  # byte-identical to the measured bench-independent/read_filter_v4.py
 "bench-independent/fresh/*" = ["ALL"]  # another model's script, kept as written

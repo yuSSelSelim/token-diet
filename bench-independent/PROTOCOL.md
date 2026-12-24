@@ -155,7 +155,22 @@ Written down before any paid run of v4:
 - **New release rule, looser than before.** v3 had to be measurably cheaper than no rules and wasn't. v4 ships as an opt-in if on test F it is measurably cheaper than caveman full, not measurably dearer than no rules, and passes at least as many tasks as both. We changed this after seeing v3's result, because an opt-in that costs nothing on mixed work and saves on logs is useful.
 - The result of test F is published whatever it is.
 - Test B result, before test F started: 31/32 passed (the task every arm fails), $1.96 billed, **$2.75 at the price of the recorded runs**. That is −43% (−53% to −31%) against no rules, −6% (−15% to +5%) against caveman full, +12% (+1% to +26%) against caveman's proxy alone (`results/opus56-trim2-v4.csv`). The stop condition is not met, so test F runs.
+- Everything above was public before test F ran: commit `f21d4c0` on the branch `opus56-benchmark`.
 - These runs are billed to an API key, where Claude Code uses the 5-minute cache ($5 per million written tokens). Earlier runs used the 1-hour cache ($8). For the comparison with the recorded caveman run on B we price our cache writes at $8 as well.
+
+Test F result (`results/opus56-fresh-v4.csv`, first and only run):
+
+| 12 blind tasks, Read tool only, API prices | Total cost | vs no rules (95% CI) | vs caveman full (95% CI) | Passed |
+|---|---:|---:|---:|---:|
+| No rules | $1.17 | — | −17% (−28% to +6%) | 12/12 |
+| caveman full | $1.41 | +20% (−5% to +39%) | — | 12/12 |
+| token-diet r8 + read filter v4 | $1.10 | −7% (−23% to +5%) | −22% (−29% to −14%) | 12/12 |
+
+- All three release conditions hold, so **v4 ships as an opt-in**.
+- It was cheaper than caveman full on 12 of 12 tasks. Against no rules it was cheaper on only 2 of 12: two large files (`media_transcode_trace`, `factory_quality_json`) gave the whole saving, the other tasks cost a little more. So expect a gain on long logs and JSON, not on every file.
+- Limits: 12 tasks, 1 run each, tasks written by another Claude model, Read tool only, and we ran it ourselves.
+
+**Coding check for r8**, written before it ran: r3.1 and r8 side by side on the 4 coding tasks of our kit (debug, refactor, tradebot, 10-turn session), 3 runs each, no hooks. r8 replaces r3.1 only if every hidden test passes, its total is at most 5% above r3.1, and the interval isn't entirely above zero. Otherwise r3.1 stays and the read filter ships with it.
 
 ## Re-run it
 

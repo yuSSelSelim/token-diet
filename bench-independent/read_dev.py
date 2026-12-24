@@ -130,6 +130,9 @@ def main():
         out = rf.shorten(text, query)
         lost = [n for n in needles if n not in (text if out is None else out)]
         absent = [n for n in needles if n not in text]
+        if absent and name.startswith("py-"):
+            print(f"{name:14} skipped: this Python's source has no {absent}")
+            continue
         assert not absent, (name, absent)
         total += len(text)
         kept += len(out or text)

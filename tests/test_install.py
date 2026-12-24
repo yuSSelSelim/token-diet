@@ -90,3 +90,22 @@ def test_codex_upgrade_migrates_only_managed_hook(tmp_path):
     install(tmp_path, "codex", "--hooks")
     assert json.loads(path.read_bytes())["hooks"] == {"PreToolUse": [other], "PostToolUse": [other, managed]}
     assert install(tmp_path, "codex", "--hooks").stdout == ""
+
+
+def test_reading_hook_is_opt_in_and_keeps_other_hooks(tmp_path):
+    claude = tmp_path / ".claude"
+    claude.mkdir()
+    old = {"matcher": "Read", "hooks": [{"type": "command", "command": "old-hook"}]}
+    (claude / "settings.json").write_text(json.dumps({"hooks": {"PostToolUse": [old]}}))
+    install(tmp_path, "claude", "--hooks")
+    assert "read_filter" not in (claude / "settings.json").read_text()
+    install(tmp_path, "claude", "--hooks", "--read-filter")
+    assert install(tmp_path, "claude", "--hooks", "--read-filter").stdout == ""
+    hooks = json.loads((claude / "settings.json").read_text())["hooks"]
+    assert hooks["PostToolUse"][0] == old and hooks["PostToolUse"][1]["matcher"] == "Read|Bash"
+    assert [e["matcher"] for e in hooks["PreToolUse"]] == ["Bash", "Write|Read"] and len(hooks["UserPromptSubmit"]) == 1
+    command = shlex.split(hooks["UserPromptSubmit"][0]["hooks"][0]["command"])
+    env = dict(os.environ, TMPDIR=str(tmp_path))
+    event = json.dumps({"hook_event_name": "UserPromptSubmit", "session_id": "s", "prompt": "find it"})
+    assert subprocess.run(command, input=event, text=True, capture_output=True, env=env, check=True).stdout == "{}\n"
+    assert install(tmp_path, "gemini", "--read-filter", check=False).returncode == 2

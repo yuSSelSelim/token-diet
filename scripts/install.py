@@ -76,15 +76,39 @@ def hook(client, directory):
     write(config, (json.dumps(settings, indent=2, ensure_ascii=False) + "\n").encode())
 
 
+def read_filter(directory):
+    config = directory / "settings.json"
+    settings = json.loads(config.read_bytes()) if config.exists() else {}
+    if not isinstance(settings, dict) or not isinstance(settings.get("hooks", {}), dict):
+        raise ValueError(f"Expected a JSON object with optional hooks in {config}")
+    dest = directory / "token-diet" / "read_filter.py"
+    handler = {"type": "command", "command": shlex.join([sys.executable, "-I", str(dest)]), "timeout": 10}
+    changed = False
+    for event, matcher in (("UserPromptSubmit", None), ("PreToolUse", "Write|Read"), ("PostToolUse", "Read|Bash")):
+        entries = settings.setdefault("hooks", {}).setdefault(event, [])
+        if not isinstance(entries, list):
+            raise ValueError(f"Expected a {event} array in {config}")
+        entry = {**({"matcher": matcher} if matcher else {}), "hooks": [handler]}
+        if entry not in entries:
+            entries.append(entry)
+            changed = True
+    write(dest, (SOURCE / "hooks" / dest.name).read_bytes())
+    if changed:
+        write(config, (json.dumps(settings, indent=2, ensure_ascii=False) + "\n").encode())
+
+
 def main():
     parser = argparse.ArgumentParser(prog="install.sh", description=__doc__)
     parser.add_argument("agents", nargs="+", choices=(*TARGETS, "all"))
     parser.add_argument("--hooks", action="store_true", help="Filter Claude and Codex shell output")
+    parser.add_argument("--read-filter", action="store_true", help="Shorten large files Claude Code reads")
     parser.add_argument("--project", type=Path, default=Path.cwd(), help="Cursor project directory (default: cwd)")
     args = parser.parse_args()
     targets = TARGETS if "all" in args.agents else args.agents
     if args.hooks and not {"claude", "codex"}.intersection(targets):
         parser.error("--hooks requires claude or codex")
+    if args.read_filter and "claude" not in targets:
+        parser.error("--read-filter requires claude")
     home = Path.home()
     claude = Path(os.getenv("CLAUDE_CONFIG_DIR", home / ".claude")).expanduser().resolve()
     codex = Path(os.getenv("CODEX_HOME", home / ".codex")).expanduser().resolve()
@@ -98,6 +122,8 @@ def main():
                 write(dest / file.relative_to(SOURCE), file.read_bytes())
         if args.hooks:
             hook("claude", claude)
+        if args.read_filter:
+            read_filter(claude)
     if "codex" in targets:
         rules(codex / "AGENTS.md", body)
         if args.hooks:

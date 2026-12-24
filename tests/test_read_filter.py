@@ -173,6 +173,12 @@ def test_gaps_name_the_lines_with_the_requested_identifiers():
         assert (re.search(r"U-4711 at \d", gap) is not None) == any("U-4711" in x for x in rows[a - 1:b])
 
 
+def test_the_installed_filter_is_the_measured_one():
+    shipped = os.path.join(ROOT, "token-diet", "hooks", "read_filter.py")
+    with open(HOOK, "rb") as a, open(shipped, "rb") as b:
+        assert a.read() == b.read()
+
+
 def test_raw_switch(monkeypatch):
     ask("why was the payment refused?")
     monkeypatch.setenv("TOKEN_DIET_RAW", "1")

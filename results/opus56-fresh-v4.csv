@@ -1,0 +1,37 @@
+mode,task,arm,rep,passed,wrong_fields,input_tokens,cache_write_tokens,cache_read_tokens,output_tokens,num_turns,cost_usd
+read,energy_tou_billing,No rules,1,1,,4,13407,5769,400,4,0.076205
+read,energy_tou_billing,caveman full,1,1,,6,16216,25285,491,5,0.095981
+read,energy_tou_billing,token-diet r8 + read filter v4,1,1,,4,14123,6494,410,4,0.08013
+read,factory_quality_json,No rules,1,1,,4,14145,5703,2912,2,0.130122
+read,factory_quality_json,caveman full,1,1,,6,24389,23887,3072,3,0.188186
+read,factory_quality_json,token-diet r8 + read filter v4,1,1,,4,11576,6428,2500,2,0.109182
+read,farm_grain_tickets,No rules,1,1,,4,18367,5739,2999,3,0.152979
+read,farm_grain_tickets,caveman full,1,1,,6,24530,20771,2566,4,0.178148
+read,farm_grain_tickets,token-diet r8 + read filter v4,1,1,,4,19080,6464,3089,3,0.158489
+read,farm_irrigation_log,No rules,1,1,,4,28308,5714,602,2,0.154739
+read,farm_irrigation_log,caveman full,1,1,,8,39315,65521,1131,4,0.232331
+read,farm_irrigation_log,token-diet r8 + read filter v4,1,1,,4,29018,6439,606,2,0.158514
+read,hr_leave_policy,No rules,1,1,,4,10137,5734,296,3,0.057768
+read,hr_leave_policy,caveman full,1,1,,4,12489,9174,304,3,0.070376
+read,hr_leave_policy,token-diet r8 + read filter v4,1,1,,4,10850,6459,245,3,0.060458
+read,hr_payroll_run_log,No rules,1,1,,4,12281,5675,306,2,0.068676
+read,hr_payroll_run_log,caveman full,1,1,,6,18862,18249,689,4,0.111764
+read,hr_payroll_run_log,token-diet r8 + read filter v4,1,1,,4,12991,6400,365,2,0.073551
+read,lease_rent_java,No rules,1,1,,4,12973,5711,475,4,0.075523
+read,lease_rent_java,caveman full,1,1,,4,15329,9151,487,4,0.088231
+read,lease_rent_java,token-diet r8 + read filter v4,1,1,,4,13689,6436,478,4,0.079308
+read,legal_services_agreement,No rules,1,1,,4,10772,5732,769,4,0.070402
+read,legal_services_agreement,caveman full,1,1,,6,14416,19710,872,5,0.093486
+read,legal_services_agreement,token-diet r8 + read filter v4,1,1,,4,11488,6457,789,4,0.074527
+read,media_transcode_trace,No rules,1,1,,4,30127,5687,244,3,0.156668
+read,media_transcode_trace,caveman full,1,1,,6,9529,18378,680,6,0.064945
+read,media_transcode_trace,token-diet r8 + read filter v4,1,1,,6,8526,14016,578,5,0.057017
+read,plant_thermal_trip,No rules,1,1,,4,13280,5720,758,4,0.08272
+read,plant_thermal_trip,caveman full,1,1,,4,15636,9160,706,4,0.094148
+read,plant_thermal_trip,token-diet r8 + read filter v4,1,1,,4,13996,6445,880,4,0.088885
+read,publisher_paywall_config,No rules,1,1,,4,12083,5709,326,4,0.068093
+read,publisher_paywall_config,caveman full,1,1,,4,14439,9149,338,4,0.080801
+read,publisher_paywall_config,token-diet r8 + read filter v4,1,1,,4,12799,6434,335,4,0.071998
+read,sports_standings,No rules,1,1,,4,12093,5677,844,4,0.078496
+read,sports_standings,caveman full,1,1,,6,16860,20045,987,5,0.108073
+read,sports_standings,token-diet r8 + read filter v4,1,1,,4,12809,6402,901,4,0.083361

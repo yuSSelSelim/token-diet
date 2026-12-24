@@ -98,6 +98,18 @@ def v3_tables():
             five_table([r for r in blind if r["mode"] == "free"], "20 blind tasks, all reading tools")]
 
 
+def v4_table():
+    rows = load("fresh-v4")
+    m = means(rows, "task", "arm", "cost_usd")
+    out = ["| 12 blind tasks, Read tool only, API prices | Total cost | vs no rules (95% CI) | vs caveman full (95% CI) | Passed |",
+           "|---|---:|---:|---:|---:|"]
+    for a in ("No rules", "caveman full", "token-diet r8 + read filter v4"):
+        ok = [int(r["passed"]) for r in rows if r["arm"] == a]
+        out.append(f"| {a} | ${sum(m[a].values()):.2f} | {'—' if a == 'No rules' else fmt(change(m, a, 'No rules'))} | "
+                   f"{'—' if a == 'caveman full' else fmt(change(m, a, 'caveman full'))} | {sum(ok)}/{len(ok)} |")
+    return "\n".join(out)
+
+
 KIT = [("listtuple", "chat: list vs tuple"), ("gitmerge", "chat: git merge vs rebase"), ("redux", "chat: Redux vs Zustand"),
        ("tradebot", "code: fix 7 bugs"), ("debug", "code: debug"), ("refactor", "code: refactor"),
        ("long_session", "10-turn coding session")]
@@ -161,4 +173,4 @@ def claims():
 
 
 if __name__ == "__main__":
-    print("\n\n".join((evals_table(), trim2_table(), fresh_table(), *v3_tables(), kit_table(), "\n".join(claims()))))
+    print("\n\n".join((evals_table(), trim2_table(), fresh_table(), *v3_tables(), v4_table(), kit_table(), "\n".join(claims()))))

@@ -39,9 +39,9 @@ TASKS = {
                                       (BENCH / "long/steps.txt").read_text(encoding="utf-8").splitlines() if ln.strip()]),
 }
 CONDS = {"No rules": None, "caveman (skill+proxy)": "caveman.md", "caveman (shipped defaults)": "caveman.md",
-         "rules r3.1": "token-diet-r3.1.md", "rules r4": "token-diet-r4.md"}
+         "rules r3.1": "token-diet-r3.1.md", "rules r4": "token-diet-r4.md", "rules r8": "token-diet-r8.md"}
 SHORT = {"No rules": "No", "caveman (skill+proxy)": "caveman", "caveman (shipped defaults)": "caveman-default",
-         "rules r3.1": "rules-r3.1", "rules r4": "rules-r4"}
+         "rules r3.1": "rules-r3.1", "rules r4": "rules-r4", "rules r8": "rules-r8"}
 TOK = ("input_tokens", "cache_creation_tokens", "cache_read_tokens", "output_tokens")
 FIELDS = ["task", "condition", "rep", "turns", "model", "answer_tokens", *TOK, "billed_tokens", "cost_usd",
           "num_turns", "keywords", "visible", "hidden", "code_lines", "error"]
@@ -72,6 +72,9 @@ def run(job):
         done = json.loads((d / "row.json").read_text())
         done["cost_usd"] = round(json.loads((d / f"turn{len(steps)}.json").read_text())["total_cost_usd"], 6)
         return done
+    if sum(spent) >= a.budget:
+        print("SKIPPED, budget used", d.name, flush=True)
+        return None
     shutil.rmtree(d, ignore_errors=True)
     work = d / "work"
     shutil.copytree(BENCH / src, work, ignore=shutil.ignore_patterns("__pycache__", "._*")) if src else work.mkdir(parents=True)
@@ -109,6 +112,7 @@ def run(job):
         if task == "refactor":
             row["code_lines"] = sum(1 for ln in (work / "report.py").read_text().splitlines() if ln.strip())
     (d / "row.json").write_text(json.dumps(row))
+    spent.append(cost)
     return row
 
 
@@ -121,11 +125,14 @@ ap.add_argument("--model", default="claude-opus-5-6")
 ap.add_argument("--reps", type=int, default=3)
 ap.add_argument("--jobs", type=int, default=6)
 ap.add_argument("--tasks", help="comma-separated subset")
+ap.add_argument("--conds", default="No rules,caveman (skill+proxy),caveman (shipped defaults),rules r3.1,rules r4")
+ap.add_argument("--budget", type=float, default=1e9, help="start no further run once this many dollars are spent")
 a = ap.parse_args()
 rules, out = a.rules.resolve(), a.out.resolve()
 out.mkdir(parents=True, exist_ok=True)
 assert score.UNIT == "answer_tokens", "pip install tiktoken"
-conds = [c for c in CONDS if a.proxy or not c.startswith("caveman")]
+conds = [c for c in a.conds.split(",") if c in CONDS and (a.proxy or not c.startswith("caveman"))]
+spent = []
 home, proxies = Path(tempfile.mkdtemp()), {}
 try:
     if a.proxy:
