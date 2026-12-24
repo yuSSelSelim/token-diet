@@ -25,3 +25,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+`bench-independent/caveman-harness.patch` contains context lines from [caveman](https://github.com/JuliusBrussee/caveman), Copyright 2026 Julius Brussee, Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0). The patch adds benchmark arms to its `trim2-bench`; caveman's name is used only to identify the project compared.

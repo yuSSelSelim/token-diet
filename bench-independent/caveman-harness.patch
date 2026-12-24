@@ -1,0 +1,98 @@
+diff --git a/benchmarks/trim2-bench/claude_runner.go b/benchmarks/trim2-bench/claude_runner.go
+index 1425d37..e9bf535 100644
+--- a/benchmarks/trim2-bench/claude_runner.go
++++ b/benchmarks/trim2-bench/claude_runner.go
+@@ -15,6 +15,9 @@ import (
+ 	"time"
+ )
+ 
++// Per arm, keyed by its proxy address: a rules file for the system prompt and a settings file with hooks.
++var sysFileByAddr, settingsByAddr = map[string]string{}, map[string]string{}
++
+ func findClaudeBin() (string, error) {
+ 	if p, err := exec.LookPath("claude"); err == nil {
+ 		return p, nil
+@@ -200,6 +203,12 @@ func runClaudeCLI(claudeBin, model, wsDir, mcpCfgPath, proxyAddr, prompt, allowe
+ 		"--permission-mode", "bypassPermissions",
+ 		"--allowedTools", allowedTools,
+ 	}
++	if f := settingsByAddr[proxyAddr]; f != "" {
++		args = append(args, "--settings", f)
++	}
++	if f := sysFileByAddr[proxyAddr]; f != "" {
++		args = append(args, "--append-system-prompt-file", f)
++	}
+ 	ctx, cancel := context.WithTimeout(context.Background(), 180*time.Second)
+ 	defer cancel()
+ 	cmd := exec.CommandContext(ctx, claudeBin, args...)
+@@ -383,6 +392,7 @@ func runAllClaudeArms(arms []ArmSpec, tasks []BenchTask, model string, trials in
+ 			return nil, err
+ 		}
+ 		live[i] = &liveArm{spec: arm, px: px, mcpCfgPath: mcpCfgPath}
++		sysFileByAddr[px.addr], settingsByAddr[px.addr] = arm.SysFile, arm.Settings
+ 	}
+ 
+ 	// Warm Anthropic's 5-minute system-prompt + tool-catalog prompt cache once
+@@ -390,7 +400,9 @@ func runAllClaudeArms(arms []ArmSpec, tasks []BenchTask, model string, trials in
+ 	warmDir, err := os.MkdirTemp("", "trim2-claude-warm-*")
+ 	if err == nil {
+ 		fmt.Fprintf(os.Stderr, "\n=== Warming Anthropic system-prompt cache (unmeasured) ===\n")
+-		_, _ = runClaudeCLI(claudeBin, model, warmDir, live[0].mcpCfgPath, live[0].px.addr, "Reply with only OK.", "Read,Edit,mcp__caveman__caveman_retrieve")
++		for _, la := range live { // warm every arm: rules files give each arm its own cache prefix
++			_, _ = runClaudeCLI(claudeBin, model, warmDir, la.mcpCfgPath, la.px.addr, "Reply with only OK.", "Read,Edit,mcp__caveman__caveman_retrieve")
++		}
+ 		_ = os.RemoveAll(warmDir)
+ 	}
+ 
+@@ -422,7 +434,7 @@ func runAllClaudeArms(arms []ArmSpec, tasks []BenchTask, model string, trials in
+ 
+ 				var cmOut string
+ 				if task.IsCodeMode {
+-					if arm.Name == "direct" {
++					if arm.Mode == "record" {
+ 						rawEnv, _ := json.Marshal(map[string]any{"result": task.CodeModeLog, "tool_calls": 1})
+ 						cmOut = string(rawEnv)
+ 					} else {
+diff --git a/benchmarks/trim2-bench/main.go b/benchmarks/trim2-bench/main.go
+index 56a0d5c..ac033e9 100644
+--- a/benchmarks/trim2-bench/main.go
++++ b/benchmarks/trim2-bench/main.go
+@@ -237,6 +237,25 @@ func main() {
+ 		},
+ 	}
+ 
++	// Rules arms. token-diet has no proxy, so it runs on the same pass-through proxy as direct.
++	for _, x := range []struct{ name, base, env, settings string }{
++		{"caveman_full", "caveman", "RULES_CAVEMAN", ""},
++		{"token_diet", "direct", "RULES_TOKEN_DIET", ""},
++		{"token_diet_read", "direct", "RULES_TOKEN_DIET", os.Getenv("TOKEN_DIET_SETTINGS")},
++		{"read_filter", "direct", "", os.Getenv("TOKEN_DIET_SETTINGS")},
++		{"token_diet_next", "direct", "RULES_TOKEN_DIET_NEXT", ""},
++	} {
++		if f := os.Getenv(x.env); f != "" || x.env == "" && x.settings != "" {
++			for _, a := range arms {
++				if a.Name == x.base {
++					a.Name, a.Label, a.SysFile, a.Settings = x.name, x.name, f, x.settings
++					arms = append(arms, a)
++					break
++				}
++			}
++		}
++	}
++
+ 	if len(armAllow) > 0 {
+ 		var filtered []ArmSpec
+ 		for _, a := range arms {
+diff --git a/benchmarks/trim2-bench/proxy_runner.go b/benchmarks/trim2-bench/proxy_runner.go
+index 5760223..b006ea2 100644
+--- a/benchmarks/trim2-bench/proxy_runner.go
++++ b/benchmarks/trim2-bench/proxy_runner.go
+@@ -25,6 +25,8 @@ import (
+ )
+ 
+ type ArmSpec struct {
++	SysFile    string // rules file appended to the system prompt (claude mode only)
++	Settings   string // extra Claude Code settings file, for hooks (claude mode only)
+ 	Name       string
+ 	Label      string
+ 	GitRef     string // resolved SHA

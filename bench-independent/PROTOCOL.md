@@ -1,0 +1,185 @@
+# Protocol: token-diet vs caveman on Claude Opus 5.6
+
+Fixed on 2026-12-24, after a 4-task cost pilot of test B and before the measured runs. The pilot (discarded, not in the results) already showed caveman's proxy far cheaper on large file reads and token-diet no cheaper than no rules there.
+
+Who runs it: the token-diet author, so this is not a third-party audit. What makes it more independent than our earlier benchmarks: in tests A and B the tasks, the runner and the pass/fail checks are caveman's own, at commit `95227c7`. Everything needed to re-run is in this folder.
+
+## Arms
+
+| Arm | What it is |
+|---|---|
+| no rules | plain Claude Code |
+| caveman proxy | caveman's proxy + recovery MCP, `trim_level: smart_max` (its published benchmark setup) |
+| caveman full | the same + `skills/caveman/SKILL.md` |
+| token-diet r3.1 | `SKILL.md` as released in 1.1.0. Rules only, hooks off |
+| token-diet r4 | candidate: full sentences, no rules about thinking, comments follow the repository's language |
+
+## Tests
+
+- **A. caveman's `evals/`**: 10 length prompts x 3 repeats and 30 fidelity cases x 1, arms as system prompts exactly as `llm_run.py` builds them (plus its `Answer concisely.` control). No proxy: single-turn questions give it nothing to compress. Metrics: Claude output tokens; fidelity pass rate from caveman's own regex checks.
+- **B. caveman's `benchmarks/trim2-bench`**: all 32 tasks, 1 trial (what caveman publishes), rules appended to the system prompt. Metrics: total cost, pass rate.
+- **C. our own kit** (`token-diet/scripts/bench/`): 7 tasks x 3 repeats, medium effort, skill loaded with a Read call. Metrics: cost, reply tokens, hidden tests. These tasks are ours, so C alone supports no claim against caveman beyond "on our tasks".
+- **Blind judge** for A's length answers: a GPT model through Codex scores shuffled, unlabeled answers for correctness and completeness.
+
+## Decisions made in advance
+
+- Every arm, task and failed run is published. A run is repeated only if the CLI returned no result (rate limit, timeout), and the count is reported.
+- "Cheaper" or "shorter" needs a paired bootstrap 95% interval over tasks that excludes zero. Otherwise: no measurable difference.
+- A general claim "better than caveman" needs token-diet ahead on cost in both B and C with no lower pass rate. If not, the README says where each one wins.
+- r4 replaces r3.1 only if its cost in C is not measurably higher and it passes no fewer checks in A, B and C.
+
+## Changes after the runs started
+
+- **Pilot of C.** One repeat of 2 tasks was run and discarded. It showed caveman paying for a cold cache prefix, so an unmeasured warm-up call per arm was added, which favors caveman.
+- **Judge.** Planned as GPT through Codex; its usage limit was exhausted, so Gemini (`gemini-4-neon-high` through the agy CLI) judged instead. No GPT scores exist.
+- **Extra caveman arm in C.** The planned arm copies caveman's published benchmark settings (`savings_profile: standard`). caveman ships with a stronger default (`max`), so `caveman (shipped defaults)` was added after the first two repeats of C had been seen, to avoid beating a restrained configuration. B keeps caveman's published settings.
+- **Interrupted runs.** 25 of the 84 planned C runs hit the Claude usage limit and returned no result. They were run again from scratch on another account of the same owner. No other run was repeated.
+- **Cost bug found and fixed.** Our runner first summed `total_cost_usd` over the turns of a resumed session, but that field is cumulative. Costs now use the last turn and match list price computed from the token counts.
+
+## Second round: the read filter
+
+Test B showed that token-diet does nothing for large files, so we wrote a Claude Code hook that filters Read results. Written down before its first run on test B:
+
+- It was tuned only on our own cases in `read_dev.py` (offline). We had seen caveman's task names, categories and costs from round one, so the test is not fully blind, but the filter was not run on those tasks or adjusted to them.
+- Frozen filter, SHA-256: `fa1f18f80336b73740c30af62a99315b235cad53bcda67b2af38caeba8527632`
+- New arm in B: `token-diet r3.1 + read filter`, all 32 tasks, 1 trial, same caveman commit, model and settings. The other arms are not run again: their cost is almost all fixed input and barely moves between runs.
+- It ships as an opt-in only if it is measurably cheaper than no rules and passes at least as many tasks (31 of 32).
+- We call it level with caveman's proxy only if the interval against the proxy includes zero, and better only if it is entirely below zero.
+- The first complete run is the published one. A later change to the filter needs a new arm and a new hash, with this one kept.
+
+Result: 31/32 passed, 30% cheaper than no rules, 39% dearer than caveman's proxy. That code is kept as `read_filter_v1.py`.
+
+## Third round: read filter v2 and fresh tasks
+
+After that run we read caveman's task prompts and file sizes to see where v1 lost. From this we changed the filter: it covers every word of the request, follows rare values to their other lines, notices rare statuses and names in repetitive data, and its marker no longer invites a second full read. We added cases of our own with the same traits to `read_dev.py`. So **test B is no longer blind for v2** and cannot by itself support a claim about it.
+
+Test D is the blind one. Its 12 tasks were written by another model (`gemini-4-neon-high`), which was told only what kind of tasks to make, not how either filter works. Written down before we saw the tasks and before any run of v2:
+
+- Frozen filter v2, SHA-256: `ad71758e377a53c646365eb27664b5ac91251f5e7903e17527f7b7699afbe673`
+- D, main result: only the Read tool, as in caveman's benchmark. No rules, caveman proxy (its benchmark settings, with its recovery tool), token-diet r3.1 + read filter; 2 runs per task and arm.
+- D, second result: Read, Grep, Glob and Bash allowed and nothing said about how to read, 1 run per task and arm. This is closer to daily use, where Claude often doesn't read whole files anyway.
+- Tasks are only repaired or dropped for a wrong or ambiguous expected answer, judged from the files and applied to every arm.
+- v2 is also run once on test B.
+- Rules for claims: as in the second round, applied to D. Fewer passes than no rules in D means we say that it costs quality.
+
+v2 on test B: 31/32 passed, $3.32. That is 31% cheaper than no rules, 35% dearer than caveman's proxy and level with v1 (−3%, interval −12% to +5%).
+
+- A first attempt stopped at the account's usage limit before any task reached the model ($0, no answers). It is not counted.
+- Two of the eight shards failed to build (parallel builds shared a temp folder), so their 8 tasks were started afterwards. No task was run twice.
+- Claude Code's own prompt prefix was about 9k tokens longer than in the earlier runs (another login). At the cache-read price this adds about $0.002 per request to v2 only. The table is not corrected for it.
+
+Test D, before its first run: the tasks came from the prompt in `fresh/brief.txt`, sent without tool access. `fresh/make_tasks.py` is the reply with three stray brackets removed, the import order in its self-check corrected and its lower size limit eased from 15,000 to 14,000 characters (two tasks are just under). No task text, data or expected answer was changed, and the script confirms every expected answer from the files. An answer passes only if every field matches exactly.
+
+Test D result: every arm passed every run (24/24 and 12/12) and no interval between two arms excludes zero. The filter is not measurably cheaper than no rules (−3%, −11% to +3%; with all tools +2%, −3% to +8%), so by the rule above **it does not ship**. It was taken out of the skill and its installer and stays here as `read_filter_v2.py`. By the same rule it is level with caveman's proxy on D, and behind it on B.
+
+One caveman run (task 05, all tools) hung because the model started a `cat` that waited for input, and we stopped it. It still returned a right answer ($0.089). A repeat in the same folder read the first try's prompt cache ($0.041), so neither counts; the row in the table is a repeat in a new folder ($0.062). With either discarded value the comparison with no rules would be −4% or −9%, and no conclusion changes.
+
+## Fourth round: read filter v3
+
+v3 was developed on tests B and D, which are now both tuning sets. What we changed, from traces of what Claude did:
+
+- Claude Code cuts very long files after one page and tells Claude to read on. The filter had shortened only that page and Claude then fetched the rest. v3 filters the whole file.
+- A gap marker now says when every missing line differs from a shown line only in its numbers.
+- Files from 2,500 characters are shortened (was 6,000). A small text that the request touches everywhere is left whole.
+- Fewer near-identical neighbours in repetitive logs. A plain `cat FILE` through Bash is treated like Read.
+- We did not touch requests that ask for a file "in full", although caveman saves on one such task (`codemode_oversized_log`).
+
+Written down before we opened the tasks of test E and before any run of the frozen version on them:
+
+- Frozen filter v3, SHA-256: `72000716428f54507206a7b72ae9fc6c2eb35d24074c3520bda58656f57405d6`
+- **Test E**: 20 new tasks from the brief used for D with other subjects (`fresh/brief-a.txt`, `fresh/brief-b.txt`). Gemini's credits and Codex's quota were used up, so two isolated Claude Sonnet 5.6 sessions wrote them. They were told nothing about either filter. This is less independent than D.
+- Arms, all run side by side: no rules, caveman proxy, caveman full (proxy and skill), read filter, token-diet r3.1 + read filter. We compare like with like: filter with proxy, full product with full product.
+- Main result: Read tool only. Second result: Read, Grep, Glob and Bash. 1 run per task, arm and mode.
+- Test B is run again with the same five arms side by side, as a tuning-set result.
+- The filter ships as an opt-in only if, with the Read tool only, it is measurably cheaper than no rules (interval entirely below zero) and passes at least as many tasks.
+- Level with caveman: the interval includes zero. Better: entirely below zero. Behind: entirely above.
+- Tasks are repaired or dropped only for a wrong or ambiguous expected answer, judged from the files and applied to every arm. The first complete run is the published one.
+
+Test E result (`results/opus56-fresh-v3.csv`): every arm answered 20/20 in both modes.
+
+- Read tool only: the filter is **better than caveman's proxy**, and token-diet with the filter **better than caveman full**, by the rule above. Against no rules the filter is level, so **it does not ship**.
+- All reading tools: no arm is measurably different from no rules, and ours are level with their caveman counterparts.
+- The side-by-side repeat of test B was stopped after a few runs to spare the account's quota, so there is no published v3 result on B.
+
+Test D table (filter v2, 12 tasks):
+
+| 12 blind tasks, Opus 5.6 | Total cost | vs no rules (95% CI) | vs caveman proxy (95% CI) | Passed |
+|---|---:|---:|---:|---:|
+| Read tool only: No rules | $1.98 | — | −6% (−14% to +8%) | 24/24 |
+| Read tool only: caveman proxy | $2.11 | +6% (−7% to +16%) | — | 24/24 |
+| Read tool only: token-diet r3.1 + read filter | $1.92 | −3% (−11% to +3%) | −9% (−17% to +5%) | 24/24 |
+| all reading tools: No rules | $1.03 | — | +7% (−1% to +17%) | 12/12 |
+| all reading tools: caveman proxy | $0.96 | −7% (−15% to +1%) | — | 12/12 |
+| all reading tools: token-diet r3.1 + read filter | $1.05 | +2% (−3% to +8%) | +9% (−1% to +21%) | 12/12 |
+
+## Fifth round: more complete answers
+
+token-diet's answers were judged less complete than caveman's in test A, so we tried three wordings of the `Concepts` rule. This is tuning, not a blind test: the same 10 questions, 1 answer per question, and two blind votes by Claude Sonnet 5.6 (Gemini was not available), so the scores can't be compared with test A. The vote for r7 stopped at our spending cap after 17 of 20 calls.
+
+- r5: "Concepts: only what was asked, usually 150–250 words. Cut words, not points: keep how it works, typical numbers or defaults, the common pitfalls with their fix, and a minimal example when code is the fix."
+- r6: "Concepts: only what was asked, ~180 words, one line per point. Cut words, not points: how it works, a typical number or default, the 2–4 pitfalls people really hit, each with its fix. Code only when it is the fix, a few lines."
+- r7: "Concepts: only what was asked, ~170 words, in short plain sentences: no arrows, no stacked parentheses. Drop side points, not essentials: how it works, when it matters, and the 2–3 pitfalls people really hit, each with its fix. Code only when it is the fix, a few lines."
+
+| Rule | Output tokens (r3.1: 483, caveman: 556) | Completeness vs r3.1 (95% CI) | Readability vs r3.1 (95% CI) |
+|---|---:|---:|---:|
+| r5 | 664 | +1.35 (+1.05 to +1.60) | −1.05 (−1.35 to −0.75) |
+| r6 | 551 | +0.75 (+0.30 to +1.20) | −0.75 (−1.00 to −0.50) |
+| r7 | 462 | −0.56 (−1.11 to +0.00) | +0.11 (−0.22 to +0.44) |
+
+Set before r7 ran: release only if it is measurably more complete than r3.1, not measurably harder to read, and no longer than caveman. None passed, so r3.1 stays and we did not run the coding kit. Scores: `results/opus56-concepts.csv`.
+
+## Sixth round: rules r8 and read filter v4
+
+**r8** combines what r6 kept with how r7 wrote: "Concepts: only what was asked, ~200 words, in short plain sentences with one fact each: no arrows, no stacked parentheses. Cut words, not points: how it works, a typical number or default, and the pitfalls people really hit, each with its fix. Code only when it is the fix, a few lines." It was tested on 10 new questions written by Claude Sonnet 5.6, three arms side by side, two blind Sonnet votes per question:
+
+| 10 new questions | Output tokens | Correct | Complete | Readable |
+|---|---:|---:|---:|---:|
+| caveman | 535 | 9.05 | 8.90 | 8.50 |
+| token-diet r3.1 | 428 | 9.25 | 8.20 | 8.90 |
+| token-diet r8 | 544 | 9.05 | 9.15 | 8.85 |
+
+r8 is measurably more complete than r3.1 (+0.95, +0.60 to +1.35) and as readable, but 27% longer and slightly less correct (−0.20, −0.35 to −0.05). Against caveman no difference is measurable, and the length is the same.
+
+**v4** was developed offline on the files of tests B, D and E. Changes over v3:
+
+- JSON and JSON Lines are shown complete, with the keys of similar records written once. Not when the request is an edit, or when a number would be written differently.
+- Gaps name the lines that contain the request's identifiers, so Claude needn't open a gap to rule it out.
+- `total_...` and `..._count` in a request count as asking for the whole file.
+
+Written down before any paid run of v4:
+
+- Frozen filter v4, SHA-256: `7f58485c973160e5fbc57235187d3872549ae467f0d897e853912d82c20ed991`. Frozen rules: `rules/token-diet-r8.md`.
+- **Test B, our arm only** (r8 + v4, 32 tasks, 1 run). It is compared with the recorded caveman full run ($2.92, 31/32) from an earlier hour, and B is a tuning set, so it is not proof. If our total is above $2.92 or fewer than 31 tasks pass, we stop here.
+- **Test F**: new tasks written by an isolated Claude Sonnet 5.6 session that knows nothing about either filter, from the brief used for D and E with other subjects. Arms side by side: no rules, caveman full, r8 + v4. Read tool only, 1 run each. 12 tasks, or 10 if the budget requires it.
+- The test F tasks were written after v4 and r8 were frozen (`fresh/brief-c.txt`, `fresh/make_tasks_c.py`, SHA-256 `57374dad5deb2a468d8bcebadbdd38044279e1e7b8dc6c71b0ecbe4529208daf`). We read them for ambiguity before the run and changed nothing. All 12 are used.
+- **New release rule, looser than before.** v3 had to be measurably cheaper than no rules and wasn't. v4 ships as an opt-in if on test F it is measurably cheaper than caveman full, not measurably dearer than no rules, and passes at least as many tasks as both. We changed this after seeing v3's result, because an opt-in that costs nothing on mixed work and saves on logs is useful.
+- The result of test F is published whatever it is.
+- Test B result, before test F started: 31/32 passed (the task every arm fails), $1.96 billed, **$2.75 at the price of the recorded runs**. That is −43% (−53% to −31%) against no rules, −6% (−15% to +5%) against caveman full, +12% (+1% to +26%) against caveman's proxy alone (`results/opus56-trim2-v4.csv`). The stop condition is not met, so test F runs.
+- These runs are billed to an API key, where Claude Code uses the 5-minute cache ($5 per million written tokens). Earlier runs used the 1-hour cache ($8). For the comparison with the recorded caveman run on B we price our cache writes at $8 as well.
+
+## Re-run it
+
+Needs Claude Code (logged in), Go 1.26, Python 3.10+ with `tiktoken` and `pytest`, and the agy CLI for the judge. The measured runs came to roughly $94 at Opus 5.6 list price.
+
+```bash
+git clone https://github.com/JuliusBrussee/caveman cave && git -C cave checkout 95227c7
+git -C cave apply ../bench-independent/caveman-harness.patch     # adds the rules arms, changes no task or check
+cp cave/skills/caveman/SKILL.md bench-independent/rules/caveman.md
+export RULES_CAVEMAN=$PWD/bench-independent/rules/caveman.md RULES_TOKEN_DIET=$PWD/bench-independent/rules/token-diet-r3.1.md \
+       RULES_TOKEN_DIET_NEXT=$PWD/bench-independent/rules/token-diet-r4.md CAVEMAN_OFFLINE=1 CAVEMAN_TELEMETRY=0
+
+python bench-independent/run_evals.py cave bench-independent/rules out/a                                   # test A
+(cd cave && go run ./benchmarks/trim2-bench --mode claude --model claude-opus-5-6 --trials 1 --out "$OLDPWD/out/b/s1" \
+   --arms direct,caveman,caveman_full,token_diet,token_diet_next)                                          # test B
+(cd cave && go build -o ../caveman-proxy ./proxy/cmd/caveman-proxy && go build -o ../caveman-mcp ./mcp/cmd/caveman-mcp)
+python bench-independent/run_kit.py bench-independent/rules out/c --proxy ./caveman-proxy --mcp ./caveman-mcp   # test C
+python bench-independent/fresh/make_tasks.py out/fresh-tasks                                               # test D tasks
+for m in "read --reps 2" "free --reps 1"; do python bench-independent/run_fresh.py out/fresh-tasks out/d --proxy ./caveman-proxy --mcp ./caveman-mcp --mode ${=m} --hook bench-independent/read_filter_v2.py --arms none,caveman,token-diet; done   # test D (zsh)
+mkdir -p out/e-tasks                                                                                       # test E tasks
+for k in a b; do python bench-independent/fresh/make_tasks_$k.py out/e-$k; for t in out/e-$k/*/; do cp -r "$t" "out/e-tasks/$k-$(basename "$t")"; done; done
+for m in read free; do python bench-independent/run_fresh.py out/e-tasks out/e --proxy ./caveman-proxy --mcp ./caveman-mcp --mode $m --reps 1; done   # test E
+python bench-independent/collect.py cave out && python bench-independent/judge.py cave out/judge
+python bench-independent/report.py                                                                         # the README tables
+```
+
+We ran B in 8 parallel shards (`--tasks`), one proxy per shard and arm. `rules/caveman.md` is not copied into this repository.

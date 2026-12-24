@@ -7,3 +7,4 @@ BENCH = os.path.join(SKILL, "scripts", "bench")
 FIXTURES = os.path.join(ROOT, "tests", "fixtures")
 
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
+sys.path.insert(0, os.path.join(ROOT, "bench-independent"))

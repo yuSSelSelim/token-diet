@@ -1,0 +1,109 @@
+mode,task,arm,rep,passed,wrong_fields,input_tokens,cache_write_tokens,cache_read_tokens,output_tokens,num_turns,cost_usd
+read,01_py_invoice_bug,No rules,1,1,,4,13464,6467,273,3,0.114481
+read,01_py_invoice_bug,caveman proxy,1,1,,6,11604,21460,493,4,0.107008
+read,01_py_invoice_bug,token-diet r3.1 + read filter,1,1,,6,9281,16079,571,5,0.088908
+read,02_ts_rate_limiter,No rules,1,1,,4,13064,6504,271,3,0.111249
+read,02_ts_rate_limiter,caveman proxy,1,1,,6,12952,22622,516,4,0.118484
+read,02_ts_rate_limiter,token-diet r3.1 + read filter,1,1,,6,12802,16048,572,5,0.11709
+read,03_go_job_scheduler,No rules,1,1,,4,11665,6500,273,3,0.100096
+read,03_go_job_scheduler,caveman proxy,1,1,,8,12579,32785,722,6,0.121661
+read,03_go_job_scheduler,token-diet r3.1 + read filter,1,1,,4,8934,7146,324,3,0.079397
+read,04_rust_ledger_cache,No rules,1,1,,4,14767,6460,157,2,0.122584
+read,04_rust_ledger_cache,caveman proxy,1,1,,4,11433,7977,159,2,0.096255
+read,04_rust_ledger_cache,token-diet r3.1 + read filter,1,1,,4,8269,7106,160,2,0.070789
+read,05_jsonl_checkout_incident,No rules,1,1,,4,25174,6498,286,3,0.208428
+read,05_jsonl_checkout_incident,caveman proxy,1,1,,4,16603,8015,428,3,0.143003
+read,05_jsonl_checkout_incident,token-diet r3.1 + read filter,1,1,,4,25808,7144,292,3,0.213749
+read,06_nginx_traffic_audit,No rules,1,1,,4,25603,6421,1503,3,0.236184
+read,06_nginx_traffic_audit,caveman proxy,1,1,,6,31093,25797,1117,4,0.276267
+read,06_nginx_traffic_audit,token-diet r3.1 + read filter,1,1,,4,26237,7067,1003,3,0.231385
+read,07_pg_slow_query_trace,No rules,1,1,,4,21466,6446,285,2,0.178733
+read,07_pg_slow_query_trace,caveman proxy,1,1,,6,25649,17377,475,3,0.218191
+read,07_pg_slow_query_trace,token-diet r3.1 + read filter,1,1,,4,22097,7092,319,2,0.18459
+read,08_csv_warehouse_audit,No rules,1,1,,4,24609,6561,6473,3,0.32766
+read,08_csv_warehouse_audit,caveman proxy,1,1,,6,32943,21809,5485,5,0.37763
+read,08_csv_warehouse_audit,token-diet r3.1 + read filter,1,1,,4,25243,7207,5627,3,0.315941
+read,09_csv_cloud_billing,No rules,1,1,,4,26413,6438,4844,3,0.309488
+read,09_csv_cloud_billing,caveman proxy,1,1,,6,31760,33994,6147,13,0.383843
+read,09_csv_cloud_billing,token-diet r3.1 + read filter,1,1,,4,27047,7084,4679,3,0.311389
+read,10_md_sla_policy,No rules,1,1,,4,10218,6423,252,3,0.088085
+read,10_md_sla_policy,caveman proxy,1,1,,4,8839,7940,256,3,0.077436
+read,10_md_sla_policy,token-diet r3.1 + read filter,1,1,,6,8481,16660,450,4,0.080204
+read,11_md_retention_policy,No rules,1,1,,4,9205,6443,272,3,0.080385
+read,11_md_retention_policy,caveman proxy,1,1,,4,8593,7960,338,3,0.077112
+read,11_md_retention_policy,token-diet r3.1 + read filter,1,1,,6,10740,16296,638,5,0.101963
+read,12_cfg_service_mesh,No rules,1,1,,4,11420,6535,372,4,0.100123
+read,12_cfg_service_mesh,caveman proxy,1,1,,4,11635,8052,378,4,0.102266
+read,12_cfg_service_mesh,token-diet r3.1 + read filter,1,1,,6,12628,18794,678,6,0.118367
+read,01_py_invoice_bug,No rules,2,1,,4,13464,6467,273,3,0.114481
+read,01_py_invoice_bug,caveman proxy,2,1,,6,11652,21460,437,4,0.106272
+read,01_py_invoice_bug,token-diet r3.1 + read filter,2,1,,6,9281,16079,571,5,0.088908
+read,02_ts_rate_limiter,No rules,2,1,,4,13064,6504,271,3,0.111249
+read,02_ts_rate_limiter,caveman proxy,2,1,,6,12935,22622,499,4,0.118008
+read,02_ts_rate_limiter,token-diet r3.1 + read filter,2,1,,6,12656,16048,572,5,0.115922
+read,03_go_job_scheduler,No rules,2,1,,4,11665,6500,273,3,0.100096
+read,03_go_job_scheduler,caveman proxy,2,1,,6,10040,19872,460,4,0.093518
+read,03_go_job_scheduler,token-diet r3.1 + read filter,2,1,,4,8934,7146,274,3,0.078397
+read,04_rust_ledger_cache,No rules,2,1,,4,14767,6460,157,2,0.122584
+read,04_rust_ledger_cache,caveman proxy,2,1,,4,11433,7977,159,2,0.096255
+read,04_rust_ledger_cache,token-diet r3.1 + read filter,2,1,,4,8269,7106,160,2,0.070789
+read,05_jsonl_checkout_incident,No rules,2,1,,4,25174,6498,286,3,0.208428
+read,05_jsonl_checkout_incident,caveman proxy,2,1,,4,16663,8015,370,3,0.142323
+read,05_jsonl_checkout_incident,token-diet r3.1 + read filter,2,1,,4,25808,7144,292,3,0.213749
+read,06_nginx_traffic_audit,No rules,2,1,,4,25603,6421,1613,3,0.238384
+read,06_nginx_traffic_audit,caveman proxy,2,1,,6,31117,25797,1540,4,0.284919
+read,06_nginx_traffic_audit,token-diet r3.1 + read filter,2,1,,4,26237,7067,1417,3,0.239665
+read,07_pg_slow_query_trace,No rules,2,1,,4,21466,6446,297,2,0.178973
+read,07_pg_slow_query_trace,caveman proxy,2,1,,6,25661,17377,485,3,0.218487
+read,07_pg_slow_query_trace,token-diet r3.1 + read filter,2,1,,4,22097,7092,282,2,0.18385
+read,08_csv_warehouse_audit,No rules,2,1,,4,24609,6561,5512,3,0.30844
+read,08_csv_warehouse_audit,caveman proxy,2,1,,6,32943,21809,7180,5,0.41153
+read,08_csv_warehouse_audit,token-diet r3.1 + read filter,2,1,,4,25243,7207,6535,3,0.334101
+read,09_csv_cloud_billing,No rules,2,1,,4,26413,6438,6112,3,0.334848
+read,09_csv_cloud_billing,caveman proxy,2,1,,6,31911,33994,6557,13,0.393251
+read,09_csv_cloud_billing,token-diet r3.1 + read filter,2,1,,4,27047,7084,4332,3,0.304449
+read,10_md_sla_policy,No rules,2,1,,4,10218,6423,252,3,0.088085
+read,10_md_sla_policy,caveman proxy,2,1,,4,8839,7940,256,3,0.077436
+read,10_md_sla_policy,token-diet r3.1 + read filter,2,1,,6,8436,16660,405,4,0.078944
+read,11_md_retention_policy,No rules,2,1,,4,9205,6443,272,3,0.080385
+read,11_md_retention_policy,caveman proxy,2,1,,4,8593,7960,276,3,0.075872
+read,11_md_retention_policy,token-diet r3.1 + read filter,2,1,,6,10809,16296,449,4,0.098735
+read,12_cfg_service_mesh,No rules,2,1,,4,11420,6535,372,4,0.100123
+read,12_cfg_service_mesh,caveman proxy,2,1,,4,11635,8052,378,4,0.102266
+read,12_cfg_service_mesh,token-diet r3.1 + read filter,2,1,,6,12589,18794,678,6,0.118055
+free,01_py_invoice_bug,No rules,1,1,,4,12401,12770,233,2,0.106438
+free,01_py_invoice_bug,caveman proxy,1,1,,6,11395,30643,332,3,0.103953
+free,01_py_invoice_bug,token-diet r3.1 + read filter,1,1,,4,13039,13416,230,2,0.111611
+free,02_ts_rate_limiter,No rules,1,1,,4,13261,12807,271,3,0.114085
+free,02_ts_rate_limiter,caveman proxy,1,1,,4,12113,14324,183,3,0.103445
+free,02_ts_rate_limiter,token-diet r3.1 + read filter,1,1,,4,12775,13453,167,2,0.108247
+free,03_go_job_scheduler,No rules,1,1,,4,11825,12803,174,2,0.100657
+free,03_go_job_scheduler,caveman proxy,1,1,,8,6879,37026,463,5,0.071729
+free,03_go_job_scheduler,token-diet r3.1 + read filter,1,1,,4,11689,13449,167,2,0.099558
+free,04_rust_ledger_cache,No rules,1,1,,4,13598,12763,142,2,0.114193
+free,04_rust_ledger_cache,caveman proxy,1,1,,6,7947,24466,539,4,0.079273
+free,04_rust_ledger_cache,token-diet r3.1 + read filter,1,1,,4,14226,13409,142,2,0.119346
+free,05_jsonl_checkout_incident,No rules,1,1,,6,7361,22982,398,3,0.071468
+free,05_jsonl_checkout_incident,caveman proxy,1,1,,4,6150,14326,494,2,0.061961
+free,05_jsonl_checkout_incident,token-diet r3.1 + read filter,1,1,,6,7153,24139,380,3,0.069676
+free,06_nginx_traffic_audit,No rules,1,1,,4,5140,12724,510,2,0.053881
+free,06_nginx_traffic_audit,caveman proxy,1,1,,4,5316,14241,554,2,0.056472
+free,06_nginx_traffic_audit,token-diet r3.1 + read filter,1,1,,4,5837,13370,496,2,0.059306
+free,07_pg_slow_query_trace,No rules,1,1,,4,7568,12749,450,2,0.07211
+free,07_pg_slow_query_trace,caveman proxy,1,1,,4,7436,14266,444,2,0.071237
+free,07_pg_slow_query_trace,token-diet r3.1 + read filter,1,1,,4,8027,13395,564,2,0.078191
+free,08_csv_warehouse_audit,No rules,1,1,,6,6292,23331,719,3,0.069406
+free,08_csv_warehouse_audit,caveman proxy,1,1,,6,6513,25688,665,3,0.070566
+free,08_csv_warehouse_audit,token-diet r3.1 + read filter,1,1,,6,5820,23229,1109,3,0.07341
+free,09_csv_cloud_billing,No rules,1,1,,6,8657,24273,626,3,0.086655
+free,09_csv_cloud_billing,caveman proxy,1,1,,6,8032,26424,675,3,0.083065
+free,09_csv_cloud_billing,token-diet r3.1 + read filter,1,1,,6,7917,25227,667,3,0.081745
+free,10_md_sla_policy,No rules,1,1,,4,9982,12726,241,3,0.087237
+free,10_md_sla_policy,caveman proxy,1,1,,6,10278,24099,417,4,0.095408
+free,10_md_sla_policy,token-diet r3.1 + read filter,1,1,,4,8413,13372,181,2,0.073614
+free,11_md_retention_policy,No rules,1,1,,4,9195,12746,296,3,0.082045
+free,11_md_retention_policy,caveman proxy,1,1,,6,9592,24025,508,4,0.091725
+free,11_md_retention_policy,token-diet r3.1 + read filter,1,1,,4,9676,13392,192,2,0.083942
+free,12_cfg_service_mesh,No rules,1,1,,4,8486,12838,197,2,0.074412
+free,12_cfg_service_mesh,caveman proxy,1,1,,4,7758,14355,493,3,0.074811
+free,12_cfg_service_mesh,token-diet r3.1 + read filter,1,1,,4,10937,13484,206,2,0.094329

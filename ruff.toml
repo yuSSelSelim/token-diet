@@ -4,3 +4,7 @@ line-length = 120
 [lint]
 select = ["E", "F", "W", "B"]
 ignore = ["E731"]
+
+[lint.per-file-ignores]
+"bench-independent/*" = ["E501"]  # benchmark prompts and table rows
+"bench-independent/fresh/*" = ["ALL"]  # another model's script, kept as written

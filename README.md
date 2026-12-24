@@ -1,12 +1,24 @@
 # token-diet
 
-**A Claude skill that cuts token usage in any language, without cutting quality.**
+**A Claude skill for shorter replies and cheaper coding sessions, in any language.**
 
 ![token-diet demo](docs/demo.gif)
 
 Real, unedited Sonnet answers: run 1 of the `listtuple` task in [`results/vs-caveman.csv`](results/vs-caveman.csv) (token-diet with the 1.0.0 rules); token counts with `count_tokens.py`, o200k.
 
 Most tokenizers are trained mostly on English, so other languages cost more: Turkish, German or Spanish often take 1.3–2x the tokens of the same text in English, and some languages far more. token-diet makes the agent think and work in English, read less, write only the code that is needed, and reply briefly in the user's own language.
+
+## Is it better than caveman?
+
+It depends on the work. In December 2026 we ran both on **Claude Opus 5.6**, using [caveman](https://github.com/JuliusBrussee/caveman)'s own benchmarks as well as ours ([full results](#opus-56-vs-caveman-on-its-own-benchmarks), [protocol](bench-independent/PROTOCOL.md)):
+
+- **Coding in small projects: token-diet.** On our 7 tasks token-diet cost 14% less than no rules and 16% less than caveman with its shipped defaults (10-turn coding session −16% vs no rules, −19% vs caveman). It was cheaper than no rules on 5 of 7 tasks, and every coding run passed its tests in every condition. The tasks (4 coding, 3 chat) are ours.
+- **Reading large files and logs: it depends on the tasks.** On caveman's own 32 tasks its proxy cut cost by 49%, while token-diet cost 4% more than no rules. On 20 new tasks written by another model that saving disappeared: with the Read tool only, caveman's proxy cost 10% more than no rules and full caveman 20% more. token-diet with our experimental read filter cost 14% less than full caveman there, but no less than no rules, so the filter is not part of the skill. With all tools no difference was measurable. If your sessions are mostly a few facts from long logs, try caveman's proxy and measure it on your own work.
+- **Questions and answers: token-diet is shorter, and leaves more out.** On caveman's 10 questions its answers were 19% shorter than caveman's and 50% shorter than no rules. A blind Gemini judge scored completeness 9.8 with no rules, 8.7 caveman, 8.1 token-diet (out of 10); correctness was level. The completeness gap to no rules is clear, the gap to caveman is at the edge of noise.
+
+So we don't claim token-diet is better in general. We ran these tests ourselves; an independent re-run is welcome as an issue.
+
+## Earlier results
 
 | 10-turn coding session, Sonnet 5.5, 3 runs each | No rules | caveman (skill+proxy) | **token-diet** |
 |---|---:|---:|---:|
@@ -15,7 +27,7 @@ Most tokenizers are trained mostly on English, so other languages cost more: Tur
 | Reply tokens | 3,099 | 2,003 | **1,393** |
 | Hidden checks passed | 24/24 | 24/24 | **24/24** |
 
-- 🥇 vs [caveman](https://github.com/JuliusBrussee/caveman) with its proxy (full products, commit `c5fea1e`): cheaper on 4 of 4 coding tasks; 10-turn session −18% cost vs caveman (token-diet −28%, caveman −12% vs no rules).
+- 🥇 vs [caveman](https://github.com/JuliusBrussee/caveman) with its proxy (full products, commit `c5fea1e`): cheaper on 4 of 4 coding tasks; 10-turn session −18% cost vs caveman (token-diet −28%, caveman −12% vs no rules). These are our own small tasks with short outputs; see above for caveman's benchmark, where its proxy wins.
 - ⭐ **1.1.0, 84 runs, Claude Sonnet 5.5:** 10-turn coding session −35% cost vs no rules (−7% vs 1.0.0); replies 39–61% shorter; 5 of 6 one-shot tasks cost no more than no rules (worst +8%); chat coverage 53/54 (no rules 54/54). Every code run passed its hidden tests.
 - 🧠 Opus 5.5: cheaper on 7 of 7 tasks, 10-turn session −39% cost. Fable 5.2: cheaper on 6 of 7, session −21%. Haiku 5.5: replies shorter on every task but cost about the same (session −3%, cheaper on 2 of 7).
 - 🌐 In Arabic, Russian, Chinese, Spanish and Hindi: chat replies 53–66% shorter, code replies 24–44% shorter, 90/90 chat concepts, every code run passed, 60/60 replies in the user's language.
@@ -93,6 +105,79 @@ The skill targets coding, debugging and multi-step work. For quick chat question
 The core rule file is ~350 tokens, o200k (1.0.0: ~740; Chisle: ~755). `references/more.md` (~230 tokens) is read only for large repos, subagents, long projects or measuring.
 
 ## Benchmark
+
+### Opus 5.6: vs caveman, on its own benchmarks
+
+937 measured runs on Claude Opus 5.6 (`claude-opus-5-6`) against caveman at commit `95227c7`. The arms, metrics and decision rules were [written down before the measured runs](bench-independent/PROTOCOL.md); later changes are listed there too. Intervals are paired bootstrap 95% intervals over tasks: if one includes 0%, we call it no measurable difference.
+
+**r3.1** is the released skill. **r4** is a candidate with full sentences and no rules about thinking. It cost measurably more than r3.1 on our kit, so it is not released.
+
+**caveman's 10 questions (3 repeats) and 30 fidelity cases.** Rules as system prompt, exactly as caveman's `evals/llm_run.py` builds it.
+
+| caveman's `evals/`, Opus 5.6 | Output tokens per answer | vs `Answer concisely.` (95% CI) | vs caveman (95% CI) | Fidelity checks passed | Blind judge: correct · complete · readable |
+|---|---:|---:|---:|---:|---:|
+| No rules | 919 | +41% (+35% to +47%) | +63% (+58% to +69%) | 29/30 | 9.8 · 9.8 · 9.4 |
+| `Answer concisely.` | 652 | — | +16% (+11% to +22%) | 29/30 | 9.6 · 8.8 · 9.2 |
+| caveman skill | 563 | −14% (−18% to −10%) | — | 28/30 | 9.7 · 8.7 · 8.8 |
+| token-diet r3.1 | 457 | −30% (−38% to −21%) | −19% (−29% to −8%) | 27/30 | 9.6 · 8.1 · 8.7 |
+| token-diet r4 | 473 | −27% (−35% to −19%) | −16% (−25% to −6%) | 27/30 | 9.5 · 8.0 · 8.6 |
+
+- All arms fail 1–3 fidelity cases. We read the failures: most are correct rewordings that caveman's regex misses, so 27 vs 28 is not a difference.
+- Shorter costs something: token-diet's answers were judged less complete than those of no rules and of a plain `Answer concisely.`. One model judged, so treat the scores as an indication.
+
+**caveman's 32-task `trim2-bench`.** Same tasks, runner and checks as caveman publishes, 1 trial. token-diet runs without its optional hooks.
+
+| caveman's `trim2-bench`, 32 tasks, Opus 5.6 | Total cost | vs no rules (95% CI) | vs caveman proxy (95% CI) | Passed |
+|---|---:|---:|---:|---:|
+| No rules | $4.85 | — | +97% (+66% to +135%) | 31/32 |
+| caveman proxy | $2.46 | −49% (−57% to −40%) | — | 31/32 |
+| caveman full | $2.92 | −40% (−49% to −29%) | +19% (+17% to +21%) | 31/32 |
+| token-diet r3.1 | $5.03 | +4% (+3% to +5%) | +105% (+73% to +143%) | 31/32 |
+| token-diet r4 | $5.01 | +3% (+3% to +4%) | +104% (+72% to +142%) | 31/32 |
+
+- These tasks make the model read long files and then answer in a line of JSON. Nearly all the cost is input, which caveman's proxy compresses and token-diet does not touch. The rules only add their own tokens.
+- The one failure is the same task in every arm: Opus 5.6 returns the field's text where the check expects its name.
+
+**Large files, blind tasks.** After the result above we wrote a Claude Code hook that shortens large files to the lines the request needs. It went through three versions, each frozen before its test. On caveman's tasks v2 saved 31% against no rules (caveman's proxy 49%), but we had tuned it on those tasks. So other models wrote new tasks without being told how either filter works. The final test: 20 tasks (by Claude Sonnet), filter v3, all arms side by side, 1 run each.
+
+| 20 blind tasks, Read tool only | Total cost | vs no rules (95% CI) | vs its caveman counterpart (95% CI) | Passed |
+|---|---:|---:|---:|---:|
+| No rules | $3.36 | — | — | 20/20 |
+| caveman proxy | $3.71 | +10% (+1% to +18%) | — | 20/20 |
+| read filter | $3.37 | 0% (−7% to +7%) | −9% (−16% to −1%) | 20/20 |
+| caveman full | $4.04 | +20% (+11% to +27%) | — | 20/20 |
+| token-diet r3.1 + read filter | $3.47 | +3% (−4% to +9%) | −14% (−20% to −7%) | 20/20 |
+
+| 20 blind tasks, all reading tools | Total cost | vs no rules (95% CI) | vs its caveman counterpart (95% CI) | Passed |
+|---|---:|---:|---:|---:|
+| No rules | $2.07 | — | — | 20/20 |
+| caveman proxy | $1.83 | −11% (−25% to +3%) | — | 20/20 |
+| read filter | $1.94 | −6% (−19% to +7%) | +6% (−4% to +16%) | 20/20 |
+| caveman full | $2.07 | 0% (−15% to +19%) | — | 20/20 |
+| token-diet r3.1 + read filter | $1.90 | −8% (−18% to +2%) | −8% (−19% to +4%) | 20/20 |
+
+- **With the Read tool only, our filter beat caveman's proxy and token-diet with the filter beat full caveman.** But neither product beat plain Claude Code here: caveman cost more than no rules, our filter the same.
+- With all tools no difference to no rules or to caveman is measurable. Claude mostly searches instead of reading whole files. Every answer in both tests was right.
+- We had decided beforehand to release the filter only if it was measurably cheaper than no rules. It wasn't, so it isn't part of the skill. The code is in [`bench-independent/`](bench-independent/read_filter_v3.py).
+- An earlier round with filter v2 on 12 tasks written by Gemini found no measurable difference between any arms ([table and data](bench-independent/PROTOCOL.md)). 20 tasks are still a small sample, and caveman ran with its published benchmark settings.
+
+**Our kit.** 7 tasks × 3 runs, medium effort, token-diet without its optional hooks. `skill+proxy` uses caveman's published benchmark settings, `shipped defaults` what a normal install runs.
+
+| Our kit, Opus 5.6: cost · reply tokens · score | No rules | caveman (skill+proxy) | caveman (shipped defaults) | token-diet r3.1 | token-diet r4 |
+|---|---:|---:|---:|---:|---:|
+| chat: list vs tuple | $0.068 · 835 · 18/18 | $0.091 · 607 · 18/18 | $0.070 · 559 · 17/18 | $0.066 · 405 · 18/18 | $0.065 · 397 · 18/18 |
+| chat: git merge vs rebase | $0.063 · 692 · 14/18 | $0.074 · 477 · 14/18 | $0.069 · 461 · 13/18 | $0.064 · 353 · 12/18 | $0.064 · 353 · 12/18 |
+| chat: Redux vs Zustand | $0.059 · 545 · 10/18 | $0.075 · 482 · 14/18 | $0.071 · 460 · 8/18 | $0.064 · 328 · 17/18 | $0.064 · 335 · 14/18 |
+| code: fix 7 bugs | $0.192 · 614 · 3/3 | $0.175 · 474 · 3/3 | $0.174 · 482 · 3/3 | $0.144 · 337 · 3/3 | $0.171 · 451 · 3/3 |
+| code: debug | $0.103 · 449 · 3/3 | $0.119 · 270 · 3/3 | $0.112 · 285 · 3/3 | $0.098 · 161 · 3/3 | $0.102 · 331 · 3/3 |
+| code: refactor | $0.119 · 387 · 3/3 | $0.118 · 241 · 3/3 | $0.118 · 255 · 3/3 | $0.096 · 145 · 3/3 | $0.102 · 268 · 3/3 |
+| 10-turn coding session | $0.480 · 2,580 · 3/3 | $0.499 · 2,214 · 3/3 | $0.497 · 2,334 · 3/3 | $0.404 · 1,650 · 3/3 | $0.459 · 2,379 · 3/3 |
+| **All 7 tasks, cost vs no rules (95% CI)** | — | +6% (−1% to +20%) | +3% (−3% to +9%) | −14% (−19% to −3%) | −5% (−9% to −1%) |
+
+- The saving on Opus 5.6 is smaller than the −39% we measured for the 10-turn session on Opus 5.5.
+- Chat scores count keywords. On so few runs they swing by several points in every condition, so they don't rank the arms.
+
+Raw data: [`opus56-evals.csv`](results/opus56-evals.csv), [`opus56-evals-answers.jsonl`](results/opus56-evals-answers.jsonl) (every answer), [`opus56-judge.csv`](results/opus56-judge.csv), [`opus56-trim2.csv`](results/opus56-trim2.csv), [`opus56-fresh.csv`](results/opus56-fresh.csv), [`opus56-fresh-v3.csv`](results/opus56-fresh-v3.csv), [`opus56-kit.csv`](results/opus56-kit.csv).
 
 ### 1.1.0: rules r3.1 vs rules r2 vs no rules (Sonnet, 3 runs each)
 
@@ -399,7 +484,7 @@ What this showed:
 
 ### Honest notes
 
-- The tasks, scorers and harness are ours, the tasks are small and most conditions ran 3 times. Treat the numbers as evidence, not proof: the kit is in `token-diet/scripts/bench/` so anyone can re-run it, and independent results are welcome as issues.
+- Except in the Opus 5.6 tests that use caveman's benchmarks, the tasks, scorers and harness are ours, the tasks are small and most conditions ran 3 times. Treat the numbers as evidence, not proof: the kit is in `token-diet/scripts/bench/` so anyone can re-run it, and independent results are welcome as issues.
 - Each condition in the original cross-model benchmark ran **once**. Answer-length gaps are large and consistent; a single run can swing a few dozen tokens (Sonnet chat: 297 with v5.1, 352 with token-diet, near-identical rules).
 - **The context figure is dominated by the agent's fixed overhead (~70k)**, which drifted by ~1–2k between batches. Compare totals only within a batch: in the German batch, run side by side, token-diet and no rules are within 0.2%. The Turkish token-diet runs come from a later batch than the no-rules and Chisle runs.
 - Loading the rules costs one tool call and ~350 tokens (one extra turn). That is why the skill targets coding and multi-step work; for chat, a preference does the job.

@@ -5,6 +5,7 @@ import zipfile
 
 import build_skill
 import make_tables
+import report as opus56
 from conftest import ROOT
 
 
@@ -346,3 +347,23 @@ def test_proxy_table_and_claims_match_csv():
 
 def test_hero_table_is_current():
     assert make_tables.hero_table() in readme()
+
+
+def test_opus56_tables_and_claims_match_csv():
+    ev, tr, kit, judge, fresh, v3 = map(opus56.load, ("evals", "trim2", "kit", "judge", "fresh", "fresh-v3"))
+    assert (len(ev), len(tr), len(kit), len(judge), len(fresh), len(v3)) == (300, 224, 105, 150, 108, 200)
+    assert f"{len(ev) + len(tr) + len(kit) + len(fresh) + len(v3)} measured runs" in readme()
+    price = {"input_tokens": 4.0, "cache_creation_tokens": 8.0, "cache_read_tokens": 0.20, "output_tokens": 20.0}
+    for r in kit:  # recorded bill equals list price, so no turn is counted twice
+        assert abs(sum(int(r[k]) * v for k, v in price.items()) / 1e6 - float(r["cost_usd"])) < 2e-3
+    assert all(opus56.kit_ok(r) for r in kit if r["task"] in opus56.FULL)
+    for part in (opus56.evals_table(), opus56.trim2_table(), *opus56.v3_tables(), opus56.kit_table(),
+                 *opus56.claims()):
+        assert part in readme(), part
+
+
+def test_opus56_benchmarked_the_released_rules():
+    with open(os.path.join(ROOT, "bench-independent", "rules", "token-diet-r3.1.md"), encoding="utf-8") as f:
+        benchmarked = f.read()
+    with open(os.path.join(ROOT, "token-diet", "SKILL.md"), encoding="utf-8") as f:
+        assert f.read() == benchmarked

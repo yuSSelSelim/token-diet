@@ -1,0 +1,12 @@
+Do not use tools and do not write files. Reply with one Python 3 script (standard library only) in a single ```python block and nothing else. I will review and run it myself.
+
+`python make_tasks.py OUT` must generate a benchmark for AI coding agents that have to read large files. It creates 12 folders OUT/<task_id>/ (deterministic, fixed random seeds), each with:
+- files/ : 1 to 3 realistic text files, together 15,000 to 60,000 characters, as a developer or analyst would really meet them. No filler such as lorem ipsum and no comments that point at the answer.
+- task.json : {"prompt": "...", "expect": {field: value, ...}}
+
+The prompt is what a real user would ask, in natural words (do not always reuse the exact words found in the file), names the files, and ends with: Reply with ONLY a JSON object with the keys: ...
+"expect" holds 2 to 5 short exact answers (string or integer) that can be checked automatically. Say in the prompt which format each value needs when it could be ambiguous, so that exactly one answer is right.
+
+Make the 12 tasks as different as possible: at least 4 source code files in different languages (find a bug's location or cause, trace a behaviour), 3 logs or traces of different kinds, 2 tabular or structured data files, 2 prose or policy documents, 1 configuration problem across several files. At least 5 tasks need facts from two or more distant places in the files. At least 2 tasks need every row or section to be considered (a count, a total, a maximum). Include believable distractors: similar names, older values that were superseded, harmless errors.
+
+Compute the expected answers from the generated data where you can, and assert at the end of the script that each answer is really supported by the files and that each task's files total 15,000 to 60,000 characters.

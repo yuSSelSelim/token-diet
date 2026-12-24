@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+- Opus 5.6 benchmark against caveman (`95227c7`), on caveman's own benchmarks and on ours (`bench-independent/`, `results/opus56-*.csv`). On our 7 tasks token-diet cost 14% less than no rules and 16% less than caveman. On caveman's 32 large-input tasks caveman's proxy cut cost by 49%, token-diet cost 4% more than no rules. On new large-file tasks written by other models (12 and 20), neither caveman nor our experimental read filter was measurably cheaper than no rules.
+- README: dropped "without cutting quality" and any general "better than caveman" reading. On Opus 5.6 the shorter answers were judged less complete (completeness 9.8 with no rules, 8.7 caveman, 8.1 token-diet).
+- Not released: a Claude Code hook that shortens large files. On 20 blind tasks with the Read tool only it was cheaper than caveman's proxy but not cheaper than no rules (`bench-independent/read_filter_v3.py`).
+- The rules are unchanged. Candidate r4 was measured and not released: it cost more than r3.1 on our kit. Three candidates for more complete answers (r5–r7) were not released either: they were longer and harder to read, or not more complete.
+
 ## 1.1.0
 - Rules r3.1: two-tier skill. Core `SKILL.md` ~350 tokens (was ~740) + `references/more.md` read only when needed. Decision questions name each option's key pros; "X vs Y" covers speed/memory/safety.
 - Benchmark (84 runs, `results/r3.csv`): 10-turn coding session −35% cost vs no rules (−7% vs 1.0.0); replies 39–61% shorter; 5 of 6 one-shot tasks cost no more than no rules (worst +8%); chat coverage 53/54 (no rules 54/54).

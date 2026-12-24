@@ -1,0 +1,201 @@
+mode,task,arm,rep,passed,wrong_fields,input_tokens,cache_write_tokens,cache_read_tokens,output_tokens,num_turns,cost_usd
+read,a-01-gnss-ringbuffer-c,No rules,1,1,,4,12897,6340,434,4,0.11314
+read,a-01-gnss-ringbuffer-c,caveman proxy,1,1,,4,13342,7857,445,4,0.117223
+read,a-01-gnss-ringbuffer-c,caveman full,1,1,,4,15068,9595,443,4,0.131339
+read,a-01-gnss-ringbuffer-c,read filter,1,1,,4,12902,6342,427,4,0.11304
+read,a-01-gnss-ringbuffer-c,token-diet r3.1 + read filter,1,1,,4,13534,6986,468,4,0.119045
+read,a-02-combat-trace-csharp,No rules,1,1,,4,14029,6337,298,3,0.119475
+read,a-02-combat-trace-csharp,caveman proxy,1,1,,4,14472,7854,303,3,0.123423
+read,a-02-combat-trace-csharp,caveman full,1,1,,4,15508,9592,362,3,0.133238
+read,a-02-combat-trace-csharp,read filter,1,1,,6,9686,14672,1001,8,0.100466
+read,a-02-combat-trace-csharp,token-diet r3.1 + read filter,1,1,,6,10952,15955,897,7,0.108771
+read,a-03-heat-solver-fortran,No rules,1,1,,4,12502,6308,439,4,0.110074
+read,a-03-heat-solver-fortran,caveman proxy,1,1,,4,12947,7825,440,4,0.113957
+read,a-03-heat-solver-fortran,caveman full,1,1,,4,14673,9563,460,4,0.128513
+read,a-03-heat-solver-fortran,read filter,1,1,,4,12507,6310,439,4,0.110114
+read,a-03-heat-solver-fortran,token-diet r3.1 + read filter,1,1,,4,13139,6954,479,4,0.116099
+read,a-04-r8-release-crash-kotlin,No rules,1,1,,4,12661,6303,362,4,0.109805
+read,a-04-r8-release-crash-kotlin,caveman proxy,1,1,,4,11519,7820,368,4,0.101092
+read,a-04-r8-release-crash-kotlin,caveman full,1,1,,4,13984,9558,374,4,0.12128
+read,a-04-r8-release-crash-kotlin,read filter,1,1,,6,13650,14597,884,7,0.129823
+read,a-04-r8-release-crash-kotlin,token-diet r3.1 + read filter,1,1,,6,14246,15882,863,7,0.134428
+read,a-05-reboot-serial-log,No rules,1,1,,4,12893,6287,142,2,0.107257
+read,a-05-reboot-serial-log,caveman proxy,1,1,,4,13334,7804,144,2,0.111129
+read,a-05-reboot-serial-log,caveman full,1,1,,4,15056,9542,222,2,0.126812
+read,a-05-reboot-serial-log,read filter,1,1,,4,12896,6289,225,2,0.108942
+read,a-05-reboot-serial-log,token-diet r3.1 + read filter,1,1,,4,13524,6933,233,2,0.114255
+read,a-06-md-run-job-logs,No rules,1,1,,4,27132,6309,429,3,0.226914
+read,a-06-md-run-job-logs,caveman proxy,1,1,,6,29754,15544,644,5,0.254045
+read,a-06-md-run-job-logs,caveman full,1,1,,6,31426,18973,586,5,0.266947
+read,a-06-md-run-job-logs,read filter,1,1,,4,27136,6311,431,3,0.226986
+read,a-06-md-run-job-logs,token-diet r3.1 + read filter,1,1,,4,27766,6955,455,3,0.232635
+read,a-07-cold-chain-csv,No rules,1,1,,4,37763,6374,699,3,0.317375
+read,a-07-cold-chain-csv,caveman proxy,1,1,,8,40538,46177,915,6,0.351871
+read,a-07-cold-chain-csv,caveman full,1,1,,8,42289,51410,973,6,0.368086
+read,a-07-cold-chain-csv,read filter,1,1,,4,37767,6376,858,3,0.320587
+read,a-07-cold-chain-csv,token-diet r3.1 + read filter,1,1,,4,38397,7020,594,3,0.320476
+read,a-08-dungeon-level-json,No rules,1,1,,4,16050,6298,466,2,0.138996
+read,a-08-dungeon-level-json,caveman proxy,1,1,,4,16491,7815,472,2,0.142947
+read,a-08-dungeon-level-json,caveman full,1,1,,4,18213,9553,518,2,0.157991
+read,a-08-dungeon-level-json,read filter,1,1,,4,16053,6300,503,2,0.13976
+read,a-08-dungeon-level-json,token-diet r3.1 + read filter,1,1,,4,16681,6944,478,2,0.144413
+read,a-09-travel-expense-policy,No rules,1,1,,4,9343,6418,352,3,0.083084
+read,a-09-travel-expense-policy,caveman proxy,1,1,,6,8124,16595,695,5,0.082235
+read,a-09-travel-expense-policy,caveman full,1,1,,6,10020,20138,796,6,0.100132
+read,a-09-travel-expense-policy,read filter,1,1,,4,9347,6420,379,3,0.083656
+read,a-09-travel-expense-policy,token-diet r3.1 + read filter,1,1,,4,9977,7064,391,3,0.089065
+read,a-10-cluster-usage-guide,No rules,1,1,,4,8703,6300,134,2,0.07358
+read,a-10-cluster-usage-guide,caveman proxy,1,1,,4,9144,7817,136,2,0.077451
+read,a-10-cluster-usage-guide,caveman full,1,1,,4,10866,9555,155,2,0.091955
+read,a-10-cluster-usage-guide,read filter,1,1,,4,8706,6302,135,2,0.073624
+read,a-10-cluster-usage-guide,token-diet r3.1 + read filter,1,1,,4,9334,6946,137,2,0.078817
+read,b-t01_js_catalogue_filter,No rules,1,1,,4,12431,6367,343,4,0.107597
+read,b-t01_js_catalogue_filter,caveman proxy,1,1,,4,12876,7884,349,4,0.111581
+read,b-t01_js_catalogue_filter,caveman full,1,1,,6,14804,26385,518,5,0.134093
+read,b-t01_js_catalogue_filter,read filter,1,1,,6,9171,15748,635,6,0.089242
+read,b-t01_js_catalogue_filter,token-diet r3.1 + read filter,1,1,,6,9799,17033,645,6,0.094723
+read,b-t02_java_paed_dose,No rules,1,1,,4,12158,6337,379,4,0.106127
+read,b-t02_java_paed_dose,caveman proxy,1,1,,6,13276,22561,733,6,0.125404
+read,b-t02_java_paed_dose,caveman full,1,1,,6,14595,26034,583,5,0.133651
+read,b-t02_java_paed_dose,read filter,1,1,,6,13824,13426,1177,9,0.136841
+read,b-t02_java_paed_dose,token-diet r3.1 + read filter,1,1,,6,14274,14711,1036,8,0.137878
+read,b-t03_c_rtp_wraparound,No rules,1,1,,4,16428,6374,337,4,0.139455
+read,b-t03_c_rtp_wraparound,caveman proxy,1,1,,4,16873,7891,343,4,0.143438
+read,b-t03_c_rtp_wraparound,caveman full,1,1,,4,18599,9629,349,4,0.157714
+read,b-t03_c_rtp_wraparound,read filter,1,1,,4,16433,6376,340,4,0.139555
+read,b-t03_c_rtp_wraparound,token-diet r3.1 + read filter,1,1,,4,17065,7020,346,4,0.14486
+read,b-t04_ruby_waitlist,No rules,1,1,,4,13721,6323,501,3,0.121069
+read,b-t04_ruby_waitlist,caveman proxy,1,1,,4,14164,7840,446,3,0.123816
+read,b-t04_ruby_waitlist,caveman full,1,1,,4,15888,9578,511,3,0.139256
+read,b-t04_ruby_waitlist,read filter,1,1,,4,13725,6325,485,3,0.120781
+read,b-t04_ruby_waitlist,token-diet r3.1 + read filter,1,1,,4,14355,6969,509,3,0.12643
+read,b-t05_log_ssh_intrusion,No rules,1,1,,4,30636,6305,398,2,0.254325
+read,b-t05_log_ssh_intrusion,caveman proxy,1,1,,8,42447,61105,765,5,0.367129
+read,b-t05_log_ssh_intrusion,caveman full,1,1,,8,44227,66362,824,5,0.3836
+read,b-t05_log_ssh_intrusion,read filter,1,1,,4,30639,6307,366,2,0.253709
+read,b-t05_log_ssh_intrusion,token-diet r3.1 + read filter,1,1,,4,31267,6951,418,2,0.259902
+read,b-t06_trace_sip_calls,No rules,1,1,,4,39211,6359,661,2,0.328196
+read,b-t06_trace_sip_calls,caveman proxy,1,1,,8,47073,52404,1032,5,0.407737
+read,b-t06_trace_sip_calls,caveman full,1,1,,8,49051,57862,1100,5,0.426012
+read,b-t06_trace_sip_calls,read filter,1,1,,4,39214,6361,651,2,0.32802
+read,b-t06_trace_sip_calls,token-diet r3.1 + read filter,1,1,,4,39842,7005,511,2,0.330373
+read,b-t07_log_hl7_results,No rules,1,1,,4,33727,6317,236,2,0.275815
+read,b-t07_log_hl7_results,caveman proxy,1,1,,8,35909,43653,491,5,0.305855
+read,b-t07_log_hl7_results,caveman full,1,1,,8,37638,48887,545,5,0.321813
+read,b-t07_log_hl7_results,read filter,1,1,,6,40312,16867,826,6,0.342413
+read,b-t07_log_hl7_results,token-diet r3.1 + read filter,1,1,,6,40940,18148,945,6,0.350074
+read,b-t08_data_module_board,No rules,1,1,,4,21546,6276,2870,3,0.231039
+read,b-t08_data_module_board,caveman proxy,1,1,,6,23398,16357,2760,4,0.245679
+read,b-t08_data_module_board,caveman full,1,1,,6,25080,19828,3658,4,0.27779
+read,b-t08_data_module_board,read filter,1,1,,4,21550,6278,3084,3,0.235352
+read,b-t08_data_module_board,token-diet r3.1 + read filter,1,1,,4,22180,6922,2928,3,0.2374
+read,b-t09_data_permit_register,No rules,1,1,,4,29131,6322,1420,3,0.262728
+read,b-t09_data_permit_register,caveman proxy,1,1,,6,39021,23621,1421,4,0.345336
+read,b-t09_data_permit_register,caveman full,1,1,,6,40762,27092,1408,4,0.359698
+read,b-t09_data_permit_register,read filter,1,1,,4,29135,6324,1298,3,0.260321
+read,b-t09_data_permit_register,token-diet r3.1 + read filter,1,1,,4,29765,6968,1336,3,0.26625
+read,b-t10_config_sso_redirect,No rules,1,1,,4,16233,6364,367,4,0.138493
+read,b-t10_config_sso_redirect,caveman proxy,1,1,,4,6538,7881,369,4,0.061276
+read,b-t10_config_sso_redirect,caveman full,1,1,,4,8264,9619,375,4,0.075552
+read,b-t10_config_sso_redirect,read filter,1,1,,6,5646,13219,515,5,0.058136
+read,b-t10_config_sso_redirect,token-diet r3.1 + read filter,1,1,,6,6272,14504,523,5,0.063561
+free,a-01-gnss-ringbuffer-c,No rules,1,1,,4,6551,12643,276,2,0.060473
+free,a-01-gnss-ringbuffer-c,caveman proxy,1,1,,6,7279,23952,304,3,0.069126
+free,a-01-gnss-ringbuffer-c,caveman full,1,1,,4,8066,15898,254,2,0.072804
+free,a-01-gnss-ringbuffer-c,read filter,1,1,,4,11755,12645,307,2,0.102725
+free,a-01-gnss-ringbuffer-c,token-diet r3.1 + read filter,1,1,,4,7250,13289,308,2,0.066834
+free,a-02-combat-trace-csharp,No rules,1,1,,6,7834,22064,339,3,0.073889
+free,a-02-combat-trace-csharp,caveman proxy,1,1,,6,9210,27275,445,3,0.088059
+free,a-02-combat-trace-csharp,caveman full,1,1,,6,9605,29929,538,5,0.09361
+free,a-02-combat-trace-csharp,read filter,1,1,,6,8593,22081,384,3,0.080864
+free,a-02-combat-trace-csharp,token-diet r3.1 + read filter,1,1,,4,7360,13286,227,2,0.066093
+free,a-03-heat-solver-fortran,No rules,1,1,,4,13218,12611,282,2,0.113922
+free,a-03-heat-solver-fortran,caveman proxy,1,1,,6,13860,32998,371,3,0.124924
+free,a-03-heat-solver-fortran,caveman full,1,1,,6,15798,36458,360,3,0.1409
+free,a-03-heat-solver-fortran,read filter,1,1,,4,13195,12613,282,2,0.113739
+free,a-03-heat-solver-fortran,token-diet r3.1 + read filter,1,1,,4,13815,13257,276,2,0.118707
+free,a-04-r8-release-crash-kotlin,No rules,1,1,,4,13257,12606,186,2,0.112313
+free,a-04-r8-release-crash-kotlin,caveman proxy,1,1,,8,8140,35460,667,5,0.085584
+free,a-04-r8-release-crash-kotlin,caveman full,1,1,,6,9956,29867,567,4,0.096985
+free,a-04-r8-release-crash-kotlin,read filter,1,1,,4,13353,12608,242,2,0.114202
+free,a-04-r8-release-crash-kotlin,token-diet r3.1 + read filter,1,1,,4,12016,13252,229,2,0.103374
+free,a-05-reboot-serial-log,No rules,1,1,,4,8843,12590,239,2,0.078058
+free,a-05-reboot-serial-log,caveman proxy,1,1,,6,10370,28290,406,3,0.096762
+free,a-05-reboot-serial-log,caveman full,1,1,,4,10837,15845,255,2,0.094981
+free,a-05-reboot-serial-log,read filter,1,1,,4,8851,12592,292,2,0.079182
+free,a-05-reboot-serial-log,token-diet r3.1 + read filter,1,1,,6,8648,25417,313,3,0.080551
+free,a-06-md-run-job-logs,No rules,1,1,,6,23841,39673,697,4,0.212627
+free,a-06-md-run-job-logs,caveman proxy,1,1,,8,7568,37246,1177,8,0.091565
+free,a-06-md-run-job-logs,caveman full,1,1,,8,9881,42458,735,6,0.102272
+free,a-06-md-run-job-logs,read filter,1,1,,6,13009,28686,375,3,0.119653
+free,a-06-md-run-job-logs,token-diet r3.1 + read filter,1,1,,6,12767,29200,583,3,0.11966
+free,a-07-cold-chain-csv,No rules,1,1,,6,5472,21927,846,3,0.065105
+free,a-07-cold-chain-csv,caveman proxy,1,1,,6,5385,23770,827,3,0.064398
+free,a-07-cold-chain-csv,caveman full,1,1,,6,7227,27540,751,3,0.078368
+free,a-07-cold-chain-csv,read filter,1,1,,6,4935,21336,827,3,0.060311
+free,a-07-cold-chain-csv,token-diet r3.1 + read filter,1,1,,6,5947,23030,884,3,0.069886
+free,a-08-dungeon-level-json,No rules,1,1,,6,8375,24620,618,3,0.084308
+free,a-08-dungeon-level-json,caveman proxy,1,1,,6,6981,25779,558,3,0.072188
+free,a-08-dungeon-level-json,caveman full,1,1,,6,9948,30789,627,4,0.098306
+free,a-08-dungeon-level-json,read filter,1,1,,6,8268,24628,672,3,0.084534
+free,a-08-dungeon-level-json,token-diet r3.1 + read filter,1,1,,6,7415,24958,413,3,0.072596
+free,a-09-travel-expense-policy,No rules,1,1,,4,9079,12721,291,2,0.081012
+free,a-09-travel-expense-policy,caveman proxy,1,1,,8,9212,38561,870,6,0.09884
+free,a-09-travel-expense-policy,caveman full,1,1,,8,10146,43090,797,5,0.105758
+free,a-09-travel-expense-policy,read filter,1,1,,4,9544,12723,387,3,0.086653
+free,a-09-travel-expense-policy,token-diet r3.1 + read filter,1,1,,4,9707,13367,252,2,0.085385
+free,a-10-cluster-usage-guide,No rules,1,1,,4,8468,12603,124,2,0.072761
+free,a-10-cluster-usage-guide,caveman proxy,1,1,,8,13243,40837,668,6,0.127503
+free,a-10-cluster-usage-guide,caveman full,1,1,,6,10982,31192,313,3,0.100378
+free,a-10-cluster-usage-guide,read filter,1,1,,4,8567,12605,245,2,0.075973
+free,a-10-cluster-usage-guide,token-diet r3.1 + read filter,1,1,,4,8993,13249,147,2,0.07755
+free,b-t01_js_catalogue_filter,No rules,1,1,,4,13150,12670,206,2,0.11187
+free,b-t01_js_catalogue_filter,caveman proxy,1,1,,6,9215,27155,353,3,0.086235
+free,b-t01_js_catalogue_filter,caveman full,1,1,,6,10895,30589,350,3,0.100302
+free,b-t01_js_catalogue_filter,read filter,1,1,,4,13166,12672,220,2,0.112278
+free,b-t01_js_catalogue_filter,token-diet r3.1 + read filter,1,1,,4,13792,13316,220,2,0.117415
+free,b-t02_java_paed_dose,No rules,1,1,,4,12445,12640,179,2,0.105684
+free,b-t02_java_paed_dose,caveman proxy,1,1,,6,11127,29675,335,3,0.101675
+free,b-t02_java_paed_dose,caveman full,1,1,,6,10137,30695,336,3,0.093979
+free,b-t02_java_paed_dose,read filter,1,1,,4,12447,12642,179,2,0.1057
+free,b-t02_java_paed_dose,token-diet r3.1 + read filter,1,1,,4,12091,13286,233,2,0.104061
+free,b-t03_c_rtp_wraparound,No rules,1,1,,6,7659,21828,623,4,0.078122
+free,b-t03_c_rtp_wraparound,caveman proxy,1,1,,6,7918,24303,399,3,0.076209
+free,b-t03_c_rtp_wraparound,caveman full,1,1,,6,19455,27844,581,5,0.172853
+free,b-t03_c_rtp_wraparound,read filter,1,1,,6,7334,21801,366,3,0.070376
+free,b-t03_c_rtp_wraparound,token-diet r3.1 + read filter,1,1,,6,9233,26621,440,3,0.088012
+free,b-t04_ruby_waitlist,No rules,1,1,,6,13170,28984,338,3,0.117941
+free,b-t04_ruby_waitlist,caveman proxy,1,1,,6,11332,28664,406,4,0.104533
+free,b-t04_ruby_waitlist,caveman full,1,1,,4,15039,15881,587,3,0.135244
+free,b-t04_ruby_waitlist,read filter,1,1,,4,12888,12628,490,2,0.115446
+free,b-t04_ruby_waitlist,token-diet r3.1 + read filter,1,1,,6,9091,25806,367,4,0.085253
+free,b-t05_log_ssh_intrusion,No rules,1,1,,6,15592,23693,610,3,0.141699
+free,b-t05_log_ssh_intrusion,caveman proxy,1,1,,6,6293,23659,653,5,0.06816
+free,b-t05_log_ssh_intrusion,caveman full,1,1,,6,10174,29778,413,3,0.095632
+free,b-t05_log_ssh_intrusion,read filter,1,1,,4,7555,12610,398,2,0.070938
+free,b-t05_log_ssh_intrusion,token-diet r3.1 + read filter,1,1,,6,9240,23913,547,3,0.089667
+free,b-t06_trace_sip_calls,No rules,1,1,,6,15975,27255,1081,3,0.154895
+free,b-t06_trace_sip_calls,caveman proxy,1,1,,6,16969,35939,768,3,0.158324
+free,b-t06_trace_sip_calls,caveman full,1,1,,6,10138,29611,761,3,0.10227
+free,b-t06_trace_sip_calls,read filter,1,1,,6,21555,38518,653,3,0.193228
+free,b-t06_trace_sip_calls,token-diet r3.1 + read filter,1,1,,6,12653,28072,655,3,0.119962
+free,b-t07_log_hl7_results,No rules,1,1,,6,10683,23905,511,3,0.100489
+free,b-t07_log_hl7_results,caveman proxy,1,1,,8,6685,36162,727,4,0.075284
+free,b-t07_log_hl7_results,caveman full,1,1,,6,9224,29192,706,4,0.093774
+free,b-t07_log_hl7_results,read filter,1,1,,6,11609,24303,698,3,0.111717
+free,b-t07_log_hl7_results,token-diet r3.1 + read filter,1,1,,6,12199,25999,558,3,0.113976
+free,b-t08_data_module_board,No rules,1,1,,6,15414,32101,604,3,0.141836
+free,b-t08_data_module_board,caveman proxy,1,1,,6,8158,24294,830,4,0.086747
+free,b-t08_data_module_board,caveman full,1,1,,8,9973,42750,916,5,0.106686
+free,b-t08_data_module_board,read filter,1,1,,6,7440,22535,781,3,0.079671
+free,b-t08_data_module_board,token-diet r3.1 + read filter,1,1,,6,16068,33384,631,3,0.147865
+free,b-t09_data_permit_register,No rules,1,1,,6,6936,22797,838,3,0.076831
+free,b-t09_data_permit_register,caveman proxy,1,1,,8,7642,36570,1018,5,0.088842
+free,b-t09_data_permit_register,caveman full,1,1,,8,9350,41770,1039,5,0.103966
+free,b-t09_data_permit_register,read filter,1,1,,6,6512,22797,864,3,0.073959
+free,b-t09_data_permit_register,token-diet r3.1 + read filter,1,1,,6,6971,24044,709,3,0.074781
+free,b-t10_config_sso_redirect,No rules,1,1,,4,9066,12667,491,3,0.084897
+free,b-t10_config_sso_redirect,caveman proxy,1,1,,6,6597,24552,530,4,0.06831
+free,b-t10_config_sso_redirect,caveman full,1,1,,8,7494,39933,545,4,0.078871
+free,b-t10_config_sso_redirect,read filter,1,1,,4,10099,12669,423,3,0.091802
+free,b-t10_config_sso_redirect,token-diet r3.1 + read filter,1,1,,6,11250,28605,344,3,0.102625
