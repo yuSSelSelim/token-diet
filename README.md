@@ -14,7 +14,16 @@ In Claude Code (2.1.275 or later):
 /plugin install token-diet --marketplace yuSSelSelim/token-diet
 ```
 
-It is on from the next session, in subagents too. Nothing to call, nothing to configure. **[See 8 everyday requests with both answers](docs/EXAMPLES.md)** before you decide.
+It is on from the next session, in subagents too. Nothing to call, nothing to configure. Two optional extras:
+
+```
+/plugin install keep-warm --marketplace yuSSelSelim/token-diet
+/plugin install read-filter --marketplace yuSSelSelim/token-diet
+```
+
+`keep-warm` makes coming back after a long break cheap; `read-filter` shortens long logs and JSON. [Details](docs/HOOKS.md).
+
+**[See 8 everyday requests with both answers](docs/EXAMPLES.md)** before you decide.
 
 <details>
 <summary>Codex, Gemini, Cursor, Claude apps, older Claude Code</summary>
