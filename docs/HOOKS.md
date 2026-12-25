@@ -6,6 +6,20 @@ The read filter is a plugin of its own: `/plugin install read-filter --marketpla
 
 `./install.sh claude --read-filter` adds the [read filter](../token-diet/hooks/read_filter.py). When Claude reads a large file, it gets the lines that fit your request, word for word, and a note for every gap with the missing line numbers. JSON stays complete, with repeated keys written once. Requests that need the whole file (a summary, a total, a full review) are left alone apart from that. Claude can open any gap, and reading the file a second time shows all of it. It works locally, sends nothing anywhere and keeps your last request in a private temp folder. Turn it off with `TOKEN_DIET_RAW=1`, or remove its three entries from `settings.json`. It pays off on long logs and JSON; on other files expect no saving.
 
+**Keep a session warm during breaks (Claude Code)**
+
+`/plugin install keep-warm --marketplace yuSSelSelim/token-diet`, or `./install.sh claude --keep-warm`. Use one of the two.
+
+Claude Code keeps your conversation in a cache for one hour. Come back later and your next message writes all of it again, at about 40 times the price of reading it once (Opus 5.6). This [hook](../token-diet/hooks/keep_warm.py) waits in the background and wakes Claude 52 minutes after its last answer. Claude replies with a single period, and the hour starts again. It does so at most 4 times, which covers breaks of about 4.5 hours.
+
+It leaves alone: sessions under 100,000 tokens, the 5-minute cache that API keys use, `claude -p` and other non-terminal sessions, and a computer that slept past the hour. `/clear`, a compaction and closing the session end the wait.
+
+In a real test with two sessions of 143,000 tokens and a break of 68 minutes, coming back cost 88% less with it, the refresh included (Haiku 5.5, one run each, `results/keep-warm-break.csv`).
+
+What it saves depends on your breaks. Replayed on the author's own sessions, 48 rewrites would have been avoided: 5.5% of the total cost at list price, with the refreshes already deducted. That is an estimate for one person, not a measurement. If you rarely return to a large session after an hour, it costs a little and saves nothing. The refreshes count towards your usage limits while you are away, and each leaves about 300 tokens in the conversation.
+
+Settings, as environment variables: `KEEP_WARM_MAX` (4), `KEEP_WARM_MIN_TOKENS` (100000). Refreshes are listed in `~/.token-diet/keep-warm.csv`, with a time and a token count only. To turn it off, disable the plugin or remove the three `keep_warm.py` entries from `settings.json`.
+
 **Optional shell output filter**
 
 Use a persistent Python installation. Review the [hook source](../token-diet/hooks/tool_output.py), run the installer with `--hooks`, restart the client and review the hook in `/hooks`. The handler uses the interpreter that ran the installer.

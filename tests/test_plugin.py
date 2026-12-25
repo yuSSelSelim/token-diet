@@ -1,3 +1,4 @@
+import csv
 import json
 import os
 import re
@@ -5,6 +6,7 @@ import subprocess
 import sys
 
 import make_examples
+import make_subagent_hook
 import pytest
 from conftest import ROOT
 
@@ -34,6 +36,29 @@ def test_rules_are_on_from_the_start_of_a_session():
     with open(os.path.join(ROOT, "token-diet", "SKILL.md"), encoding="utf-8") as f:
         rules = f.read().split("---\n", 2)[2]
     assert out.endswith(rules) and "description:" not in out
+
+
+def test_subagents_get_the_same_rules():
+    command = PLUGINS["token-diet"]["hooks"]["SubagentStart"][0]["hooks"][0]["command"]
+    path = re.search(r"\$\{CLAUDE_PLUGIN_ROOT\}/([\w./-]+)", command)[1]
+    with open(os.path.join(ROOT, path), encoding="utf-8") as f:
+        text = f.read()
+    assert text == make_subagent_hook.output(), "run python scripts/make_subagent_hook.py"
+    result = json.loads(text)["hookSpecificOutput"]
+    with open(os.path.join(ROOT, "token-diet", "SKILL.md"), encoding="utf-8") as f:
+        rules = f.read().split("---\n", 2)[2].lstrip()
+    assert result["hookEventName"] == "SubagentStart" and result["additionalContext"].endswith(rules)
+    assert len(result["additionalContext"]) < 10_000  # Claude Code moves longer hook output to a file
+
+
+def test_subagent_claim_matches_the_runs():
+    with open(os.path.join(ROOT, "results", "opus56-subagents.csv"), encoding="utf-8") as f:
+        rows = [r for r in csv.DictReader(f) if r["round"] == "2"]
+    cost = {arm: sum(float(r["cost_usd"]) for r in rows if r["arm"] == arm) for arm in ("published", "hook")}
+    with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as f:
+        assert f"a Sonnet subagent cost {1 - cost['hook'] / cost['published']:.0%} less" in f.read()
+    hidden = {"tradebot": "7", "debug": "5", "refactor": "5"}
+    assert len(rows) == 36 and all(r["hidden"] == hidden[r["task"]] for r in rows)
 
 
 def test_filter_plugin_counts_net_savings(tmp_path):

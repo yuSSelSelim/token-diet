@@ -1,0 +1,5 @@
+task,condition,rep,turns,model,answer_tokens,input_tokens,cache_creation_tokens,cache_read_tokens,output_tokens,billed_tokens,cost_usd,num_turns,keywords,visible,hidden,code_lines,error
+long_session,No rules,1,10,claude-opus-5-6,2834,60,18034,636038,10851,664983,0.48874,23,,23,8,,
+long_session,rules r9,1,10,claude-opus-5-6,1808,58,16244,599311,8493,624106,0.419906,21,,20,8,,
+long_session,No rules,2,10,claude-opus-5-6,2820,62,19372,687658,11058,718150,0.513916,26,,23,8,,
+long_session,rules r9,2,10,claude-opus-5-6,2006,58,16209,601175,8758,626200,0.425299,21,,26,8,,

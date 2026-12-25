@@ -22,6 +22,17 @@
         "./token-diet"
       ],
       "hooks": {
+        "SubagentStart": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "timeout": 10,
+                "command": "cat \"${CLAUDE_PLUGIN_ROOT}/plugin/subagent.json\""
+              }
+            ]
+          }
+        ],
         "SessionStart": [
           {
             "matcher": "startup|clear|compact",
@@ -88,6 +99,56 @@
       "skills": [
         "./plugin/stats"
       ]
+    },
+    {
+      "name": "keep-warm",
+      "description": "Keeps the cache of a large idle session alive for up to about 4.5 hours, so that coming back after a break does not process the whole conversation again.",
+      "source": "./",
+      "strict": false,
+      "author": {
+        "name": "yuSSelSelim",
+        "url": "https://github.com/yuSSelSelim"
+      },
+      "homepage": "https://github.com/yuSSelSelim/token-diet",
+      "license": "MIT",
+      "category": "productivity",
+      "skills": [],
+      "hooks": {
+        "Stop": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/token-diet/hooks/keep_warm.py\"",
+                "asyncRewake": true,
+                "timeout": 3600
+              }
+            ]
+          }
+        ],
+        "PreCompact": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/token-diet/hooks/keep_warm.py\"",
+                "timeout": 10
+              }
+            ]
+          }
+        ],
+        "SessionEnd": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/token-diet/hooks/keep_warm.py\"",
+                "timeout": 10
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

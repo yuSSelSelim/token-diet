@@ -14,7 +14,7 @@ In Claude Code (2.1.275 or later):
 /plugin install token-diet --marketplace yuSSelSelim/token-diet
 ```
 
-It is on from the next session. Nothing to call, nothing to configure. **[See 8 everyday requests with both answers](docs/EXAMPLES.md)** before you decide.
+It is on from the next session, in subagents too. Nothing to call, nothing to configure. **[See 8 everyday requests with both answers](docs/EXAMPLES.md)** before you decide.
 
 <details>
 <summary>Codex, Gemini, Cursor, Claude apps, older Claude Code</summary>
@@ -44,12 +44,15 @@ The skill targets coding, debugging and multi-step work. For quick chat question
 
 - **Replies get to the point.** The answer comes first, in your language, without greeting, recap or offers. On 10 developer questions the answers were half as long as Claude's own.
 - **Coding costs less.** On our 7 tasks, 14% less than plain Claude Opus 5.6 and 16% less than [caveman](https://github.com/JuliusBrussee/caveman). Every coding run passed its tests.
+- **Subagents are included.** They get the same rules from the start. On 3 coding tasks a Sonnet subagent cost 26% less with them, and every hidden test passed.
 - **Your language stays yours.** Claude thinks and codes in English, where tokens are cheaper, and answers you in Turkish, German, Arabic, Hindi or whatever you write, in everyday words instead of a mix with English jargon.
 
 ## When it doesn't help
 
 - You want long, complete explanations. Shorter answers leave things out: a blind judge gave completeness 8.1 of 10, against 9.8 for plain Claude. Ask for detail and you get it.
 - Your cost is mostly long files. The rules don't make reading cheaper. There is an optional [read filter](docs/HOOKS.md), but Claude Code usually searches big files with `grep`, and then the filter has nothing to do. It helps when Claude opens long logs or JSON with its Read tool.
+
+**Breaks of more than an hour** make Claude Code process a large conversation again. The optional [keep-warm](docs/HOOKS.md) plugin prevents that for up to about 4.5 hours. In a test with a 68-minute break, coming back to a session of 143,000 tokens cost 88% less.
 
 We ran these tests ourselves and publish everything, including the five rule sets and three filters that failed: [benchmarks](docs/BENCHMARKS.md), [protocol](bench-independent/PROTOCOL.md). If your numbers differ, please [open an issue](../../issues/new/choose).
 

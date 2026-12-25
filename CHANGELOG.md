@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.2.0
+- New, opt-in: the `keep-warm` plugin (or `./install.sh claude --keep-warm`). It refreshes the cache of a large idle session before it expires, so that coming back after a break does not write the whole conversation again. In a real test with a 68-minute break, coming back cost 88% less, refresh included. Replayed on the author's sessions it would save about 5.5% after its own cost; details and limits in `docs/HOOKS.md`.
+- The plugin now gives the rules to subagents too (`SubagentStart` hook). Before, a subagent had to load the skill itself, which took an extra step, and many didn't. On 3 coding tasks done by a Sonnet subagent this cost 26% less than the plugin before it (−34% to −16%, 36 runs, every hidden test passed; `results/opus56-subagents.csv`).
+- Rules r9 measured on the 10-turn coding session: 16% cheaper than no rules (2 runs each), every hidden check passed.
+- Two more candidates for more complete answers were not released: r10 was more complete but harder to read, r11 was worse on every mark (`results/opus56-concepts-tr.csv`).
+- A filter for every long shell output was not built: replayed on real sessions it would save about 1% or less.
 - Rules r9: one sentence changed. Replies in your language now use natural sentences and everyday words instead of English jargon. Turkish answers used to say "component" and "dependency"; now they say "bileşen" and "bağımlılık".
 - `docs/EXAMPLES.md`: 8 everyday requests with both answers, unedited.
 - Claude Code plugins: `/plugin install token-diet --marketplace yuSSelSelim/token-diet`. The rules are now on from the start of every session; with the copied skill alone, Claude decided whether to load them. `read-filter` is a second, optional plugin, and `/read-filter:stats` shows what it kept out.

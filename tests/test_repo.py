@@ -289,6 +289,7 @@ def test_repeated_hook_usage_and_readme():
 def test_release_uses_development_rule_labels():
     text = readme()
     assert "Release v1.1.0 ships rules r3.1" in text
+    assert "Release v1.2.0 ships rules r9" in text
     assert "| | No rules | rules r2 |" in text
     assert {row["condition"] for row in make_tables.load_repeats()} == {
         "rules r1", "rules r1 (experiment)", "rules r2", "Chisle",
@@ -298,7 +299,7 @@ def test_release_uses_development_rule_labels():
     with open(os.path.join(ROOT, "CHANGELOG.md"), encoding="utf-8") as f:
         changelog = f.read()
     heads = [h for h in re.findall(r"^## (.+)$", changelog, re.M) if not h.startswith("Unreleased")]
-    assert heads == ["1.1.0", "1.0.0 — ilk yayın"]
+    assert heads == ["1.2.0", "1.1.0", "1.0.0 — ilk yayın"]
     assert "### Geliştirme sırasında" in changelog
 
 

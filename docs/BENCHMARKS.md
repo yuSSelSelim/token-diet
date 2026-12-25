@@ -28,7 +28,7 @@ So we don't claim token-diet is better in general. We ran these tests ourselves;
 - 🌍 Replies stay in the user's language; everything the user doesn't read (reasoning, code, commits, subagent briefs) is English.
 - 📏 Ships a native-vs-English token counter and the full benchmark kit, so you can re-check every claim.
 
-**Release v1.1.0 ships rules r3.1** (Yayınlanan sürüm = rules r3.1): a ~350-token core `SKILL.md` plus `references/more.md`, read only when needed. Earlier labels `rules r1` and `rules r2` (v1.0.0) are kept below as history.
+**Release v1.2.0 ships rules r9**, r3.1 with one sentence changed. **Release v1.1.0 ships rules r3.1** (Yayınlanan sürüm = rules r3.1): a ~350-token core `SKILL.md` plus `references/more.md`, read only when needed. Earlier labels `rules r1` and `rules r2` (v1.0.0) are kept below as history.
 
 ## Benchmark
 

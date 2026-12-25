@@ -196,6 +196,39 @@ Test E tables (filter v3, 20 tasks):
 | caveman full | $2.07 | 0% (−15% to +19%) | — | 20/20 |
 | token-diet r3.1 + read filter | $1.90 | −8% (−18% to +2%) | −8% (−19% to +4%) | 20/20 |
 
+## Seventh round: rules r10
+
+Written before any r10 answer existed. All Claude runs use the subscription, not an API key, so the round is small.
+
+**r10** is r9 with one line changed, `Concepts`. It takes r8's wording, which was more complete but slightly less correct, and asks only for numbers Claude is sure of (`rules/token-diet-r10.md`).
+
+- **Stage 1**: 10 new questions in Turkish, written by Gemini through the agy CLI, which sees neither rule. r9 and r10 side by side on Opus 5.6, 1 answer each, 2 blind Gemini votes per question with different shuffles. r10 passes if it is measurably more complete (95% interval above zero) and neither measurably less correct nor measurably harder to read.
+- **Stage 2, only if stage 1 passes**: r9 and r10 on the 4 coding tasks of our kit, 2 runs each, plus 2 runs of the 10-turn session with no rules. r10 ships if every hidden test passes and its total is at most 3% above r9. The same runs supply the 10-turn figure that r9 lacks.
+- If stage 1 fails, r9 stays, and only the 10-turn session runs, with r9 and with no rules.
+
+Stage 1 result (`results/opus56-concepts-tr.csv`): r10 was more complete (+0.95, +0.70 to +1.20), as correct (−0.05, −0.30 to +0.20) and **measurably harder to read** (−0.40, −0.70 to −0.10), with 33% more output tokens. It fails the rule set above, so stage 2 did not run for r10. Its answers listed up to five pitfalls each.
+
+**r11**, one last candidate, written before any r11 answer existed: r9 with "~160 words, in short plain sentences without arrows. Cover how it works, when it matters, and the one pitfall people hit most, with its fix; drop the rest" (`rules/token-diet-r11.md`). Same stage 1 with 10 other questions, same conditions, same stage 2. If it fails, r9 stays and we stop changing this line.
+
+Stage 1 result for r11: worse than r9 on every mark: complete −1.00 (−1.55 to −0.50), readable −0.55 (−0.80 to −0.30), correct −0.35 (−0.70 to +0.05). It fails, so **r9 stays** and this line is not changed again.
+
+**10-turn session with r9** (`results/opus56-kit-r9-session.csv`, 2 runs each, side by side): $0.85 with r9 against $1.00 with no rules, −16%. Both r9 runs were cheaper than both runs without rules, and every hidden check passed (8/8 in all four). Two runs per side are few; no interval is given.
+
+**Shell output, replayed offline, no Claude runs.** We asked whether a filter for every long shell result would pay. We replayed the author's own Claude Code transcripts (332, split in two halves) and cut each Bash result to 6,000 characters. Even if Claude never missed a cut line, that saves 2–4% of the session cost. If every cut line whose words turn up later costs one more step to fetch it, 0.3–1.1% is left. Choosing lines by relevance was no better than keeping the start and the end. So we did not build it. These are one person's sessions and an estimate, not a measurement.
+
+## Eighth round: the unreleased plugin against the published one
+
+Written before any of these runs. The published plugin (`f51f617`) has the same rules for the main session, so only what is new is compared. All runs use the subscription.
+
+- **Subagents.** Claude Haiku 5.5 passes one coding task to one Sonnet 5.6 subagent. Three arms: no hook (published), the `SubagentStart` hook with r9 (`hook`), the same hook plus one line that asks for fewer steps (`hook+batch`). Tasks: debug, refactor and tradebot of our kit, 3 runs each. Measured: the cost and the number of requests of the subagent, hidden tests. A hook ships if every hidden test passes and its subagent total is below the published one; `hook+batch` replaces `hook` only if it is at least 3% cheaper.
+- **Coming back after a break.** Two Haiku 5.5 sessions side by side with the same six files read (over 100,000 tokens), left alone for 65 minutes with the default settings, one with `keep-warm`. Measured: the cost of the first message afterwards, with the refresh added. One run per arm, because each takes more than an hour; the price of a cache write and a cache read is fixed, so this checks that the mechanism works at real time, not how much a user saves.
+
+Subagents, first result (`results/opus56-subagents.csv`, round 1): $0.269 with the hook against $0.325 published, −17% (−38% to +10%), every hidden test passed. `hook+batch` cost 4% more than `hook`, so that line is dropped. The interval includes zero and one dear published run gives much of the gap. So, before any further run: a **confirmation** with new runs only, `published` against `hook`, 6 runs per task and arm. Its result is reported on its own and is the one we quote.
+
+Confirmation (round 2, 36 new runs): $0.475 with the hook against $0.642 published, **−26% (−34% to −16%)**, 39% fewer output tokens, 14% fewer requests, every hidden test passed. So **the hook ships**. The gain is not even: tradebot −41%, refactor −22%, debug +16% (a fix of a few lines, about half a cent). The tasks are small and the published arm never loaded the skill by itself; a subagent that is told to load it already has part of this gain.
+
+Coming back after a break (`results/keep-warm-break.csv`): both sessions held 142,650 tokens and were left alone for 68 minutes. Without the hook the next message wrote 123,575 tokens again. With it, one refresh after 52 minutes and the next message together wrote 341 and read the rest. At Haiku's price ratios (read 0.1, one-hour write 2, output 5 times fresh input) the break cost **88% less, refresh included**; at those of Opus 5.6 (read 0.05) it would be 94%. One run per arm.
+
 ## Re-run it
 
 Needs Claude Code (logged in), Go 1.26, Python 3.10+ with `tiktoken` and `pytest`, and the agy CLI for the judge. The measured runs came to roughly $105 at Opus 5.6 list price.
@@ -222,6 +255,9 @@ python bench-independent/run_fresh.py out/f-tasks out/f --proxy ./caveman-proxy 
 python bench-independent/run_kit.py bench-independent/rules out/k --tasks debug,refactor,tradebot,long_session --conds "rules r3.1,rules r8"   # coding check
 python bench-independent/collect.py cave out && python bench-independent/judge.py cave out/judge
 python bench-independent/report.py                                                                         # the README tables
+for r in "r10" "r11 out/r10"; do python bench-independent/run_concepts.py out/${r%% *} ${=r}; done                 # seventh round (zsh)
+python bench-independent/run_kit.py bench-independent/rules out/s --tasks long_session --conds "No rules,rules r9" --reps 2
+python bench-independent/run_subagents.py out/sub1 3 && python bench-independent/run_subagents.py out/sub2 6 published,hook   # eighth round
 ```
 
 We ran B in 8 parallel shards (`--tasks`), one proxy per shard and arm. `rules/caveman.md` is not copied into this repository.

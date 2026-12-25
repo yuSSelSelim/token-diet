@@ -76,18 +76,20 @@ def hook(client, directory):
     write(config, (json.dumps(settings, indent=2, ensure_ascii=False) + "\n").encode())
 
 
-def read_filter(directory):
+def script_hooks(directory, name, events, **options):
+    """Copy one hook script and register it for (event, matcher) pairs, leaving every other hook alone."""
     config = directory / "settings.json"
     settings = json.loads(config.read_bytes()) if config.exists() else {}
     if not isinstance(settings, dict) or not isinstance(settings.get("hooks", {}), dict):
         raise ValueError(f"Expected a JSON object with optional hooks in {config}")
-    dest = directory / "token-diet" / "read_filter.py"
-    handler = {"type": "command", "command": shlex.join([sys.executable, "-I", str(dest)]), "timeout": 10}
+    dest = directory / "token-diet" / name
+    command = shlex.join([sys.executable, "-I", str(dest)])
     changed = False
-    for event, matcher in (("UserPromptSubmit", None), ("PreToolUse", "Write|Read"), ("PostToolUse", "Read|Bash")):
+    for event, matcher in events:
         entries = settings.setdefault("hooks", {}).setdefault(event, [])
         if not isinstance(entries, list):
             raise ValueError(f"Expected a {event} array in {config}")
+        handler = {"type": "command", "command": command, "timeout": 10, **options.get(event, {})}
         entry = {**({"matcher": matcher} if matcher else {}), "hooks": [handler]}
         if entry not in entries:
             entries.append(entry)
@@ -97,11 +99,22 @@ def read_filter(directory):
         write(config, (json.dumps(settings, indent=2, ensure_ascii=False) + "\n").encode())
 
 
+def read_filter(directory):
+    script_hooks(directory, "read_filter.py",
+                 (("UserPromptSubmit", None), ("PreToolUse", "Write|Read"), ("PostToolUse", "Read|Bash")))
+
+
+def keep_warm(directory):
+    script_hooks(directory, "keep_warm.py", (("Stop", None), ("PreCompact", None), ("SessionEnd", None)),
+                 Stop={"asyncRewake": True, "timeout": 3600})
+
+
 def main():
     parser = argparse.ArgumentParser(prog="install.sh", description=__doc__)
     parser.add_argument("agents", nargs="+", choices=(*TARGETS, "all"))
     parser.add_argument("--hooks", action="store_true", help="Filter Claude and Codex shell output")
     parser.add_argument("--read-filter", action="store_true", help="Shorten large files Claude Code reads")
+    parser.add_argument("--keep-warm", action="store_true", help="Keep the cache of idle Claude Code sessions alive")
     parser.add_argument("--project", type=Path, default=Path.cwd(), help="Cursor project directory (default: cwd)")
     args = parser.parse_args()
     targets = TARGETS if "all" in args.agents else args.agents
@@ -109,6 +122,8 @@ def main():
         parser.error("--hooks requires claude or codex")
     if args.read_filter and "claude" not in targets:
         parser.error("--read-filter requires claude")
+    if args.keep_warm and "claude" not in targets:
+        parser.error("--keep-warm requires claude")
     home = Path.home()
     claude = Path(os.getenv("CLAUDE_CONFIG_DIR", home / ".claude")).expanduser().resolve()
     codex = Path(os.getenv("CODEX_HOME", home / ".codex")).expanduser().resolve()
@@ -124,6 +139,8 @@ def main():
             hook("claude", claude)
         if args.read_filter:
             read_filter(claude)
+        if args.keep_warm:
+            keep_warm(claude)
     if "codex" in targets:
         rules(codex / "AGENTS.md", body)
         if args.hooks:
