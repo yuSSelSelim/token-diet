@@ -1,12 +1,44 @@
 # token-diet
 
-**Come back to yesterday's Claude Code session without paying for all of it again. Shorter replies, cheaper coding, no proxy.**
+**Go to lunch without paying for your whole Claude Code session again. Shorter replies, cheaper coding, no proxy.**
 
-![fresh-start: coming back after a night, whole conversation $1.70, handoff $0.28](docs/fresh-start.gif)
+![fresh-start: coming back after a break, whole conversation $1.70, handoff $0.28](docs/fresh-start.gif)
 
-An hour after Claude's last answer its cache is gone, and your next message processes the whole conversation again. The optional `fresh-start` plugin notices that and offers to go on from a short handoff instead. On two real sessions of about 200,000 tokens coming back cost 83% less. (The screen is re-enacted; the notice and the costs are real: [numbers](results/opus56-fresh-start-large.csv), [limits](docs/HOOKS.md).)
+An hour after Claude's last answer its cache is gone, and your next message processes the whole conversation again. `/clear` avoids that, but Claude forgets what you agreed on. The optional `fresh-start` plugin does both: a clean start, and a short handoff that carries the work over.
+
+| Coming back in the middle of a task | Processes everything again | Instructions given only in the conversation, still followed |
+|---|---|---|
+| Just go on | yes | 8 of 8 |
+| Plain `/clear` | no | **0 of 8** |
+| `fresh-start` | no | **8 of 8** |
+
+4 half-done coding tasks, two such instructions in each; the code passed all hidden tests every time, so nothing looked wrong after `/clear`. On two real sessions of about 200,000 tokens coming back with `fresh-start` cost 83% less than going on. If your task is finished, plain `/clear` is all you need. ([Numbers](results/opus56-fresh-start.csv), [limits](docs/HOOKS.md). The screen above is re-enacted; the notice and the costs are real.)
+
+**Does this happen to you?** Check your own sessions. It uses no tokens, sends nothing and prints only totals:
+
+```bash
+curl -sO https://raw.githubusercontent.com/yuSSelSelim/token-diet/main/token-diet/scripts/break_cost.py
+python3 break_cost.py
+```
+
+The author's result: 47 such returns in 30 sessions, 31 of them after breaks of only 1 to 4 hours.
 
 The main plugin, `token-diet`, makes everyday work cheaper: [what changes](#what-changes).
+
+## Compared with caveman
+
+[caveman](https://github.com/JuliusBrussee/caveman) is the best-known tool for this. Measured on Claude Opus 5.6, by us:
+
+| | Ahead | Result |
+|---|---|---|
+| Coding cost | **token-diet** | 12% less on 4 coding tasks (−17% to −7%), all hidden tests passed on both sides |
+| Reply length | **token-diet** | 24% shorter on those tasks, 19% shorter on caveman's own 10 questions |
+| Coming back after the cache is gone | **token-diet** | `fresh-start`; we found nothing like it in caveman's documentation |
+| Setup | **token-diet** | no proxy between you and Claude |
+| Long files and logs | caveman | its proxy cut cost by 49% on its own 32 tasks; our rules alone added 4% |
+| Complete answers | caveman | 8.7 against 8.1 of 10 in a blind rating |
+
+The optional `read-filter` narrows the gap on long files: [all numbers](docs/BENCHMARKS.md).
 
 ## Install
 

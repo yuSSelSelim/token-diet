@@ -58,11 +58,11 @@ def costs(draw):
     draw.text((LEFT, 420), "One of two real sessions, Claude Opus 5.6, list price. Re-enacted screen.", GREY, FONT)
 
 
-old = [("Next morning, same Claude Code session", GREY, BOLD), ("", WHITE, FONT)]
+old = [("Back from lunch, same Claude Code session", GREY, BOLD), ("", WHITE, FONT)]
 frame(1300, old, "")
 typing(old, MESSAGE)
 notice = [(line, GOLD if n == 0 else WHITE, FONT)
-          for n, part in enumerate(fresh_start.ASK.format(hours=14, tokens=TOKENS).split("\n"))
+          for n, part in enumerate(fresh_start.ASK.format(hours=1.2, tokens=TOKENS).split("\n"))
           for line in [*textwrap.wrap(part, 84), ""]]
 frame(6500, old + notice, MESSAGE)
 frame(500, old + notice, "")

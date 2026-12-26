@@ -19,7 +19,9 @@ A script writes the handoff, so it costs no tokens. It is kept in `~/.token-diet
 
 It leaves alone: sessions under 150,000 tokens, the 5-minute cache that API keys use, `claude -p`, commands, messages over 3,000 characters or with images, and sessions that schedule their own prompts.
 
-Measured on Opus 5.6: two real sessions of about 200,000 tokens cost 83% less to come back to (0.55 instead of 3.25 dollars), and Claude named the same task and next step (`results/opus56-fresh-start-large.csv`). In 4 paired coding sessions both sides passed 32 of 32 hidden tests and followed 8 of 8 instructions given only in the conversation (`results/opus56-fresh-start.csv`). A handoff does leave out details: Claude can look them up in the old transcript, but may not know that something is missing. Replayed on all of the author's sessions, always choosing the handoff would have saved about 12–15% of the total cost, 6–8% in the newer half. That is an estimate for one person.
+Measured on Opus 5.6: two real sessions of about 200,000 tokens cost 83% less to come back to (0.55 instead of 3.25 dollars), and Claude named the same task and next step (`results/opus56-fresh-start-large.csv`). In 4 paired coding sessions both sides passed 32 of 32 hidden tests and followed 8 of 8 instructions given only in the conversation (`results/opus56-fresh-start.csv`). A plain `/clear` in the same place followed 0 of the 8. A handoff does leave out details: Claude can look them up in the old transcript, but may not know that something is missing. Replayed on all of the author's sessions, always choosing the handoff would have saved about 12–15% of the total cost, 6–8% in the newer half. That is an estimate for one person.
+
+To see how often this happens to you, run [`break_cost.py`](../token-diet/scripts/break_cost.py): no tokens, no network, totals only.
 
 With `keep-warm` installed too, this one only speaks up when the cache could not be kept.
 

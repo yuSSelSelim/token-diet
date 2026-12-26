@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- `token-diet/scripts/break_cost.py` shows from your own transcripts how often you come back to a large session after its cache is gone, how long you were away and what it cost. No tokens, no network.
+- Measured what a plain `/clear` forgets in the middle of a task: 0 of 8 instructions given only in the conversation were still followed, against 8 of 8 with the `fresh-start` handoff.
+
 ## 1.3.0
 - New, opt-in: the `fresh-start` plugin (or `./install.sh claude --fresh-start`). After a break of more than an hour in a large session it offers to continue in a new session from a short handoff, written by a script without a model call. Coming back to two real sessions of about 200,000 tokens cost 83% less; in 4 paired coding sessions no hidden test and no instruction was lost. It also works when the computer was asleep, where `keep-warm` cannot.
 - Rules r9, unchanged in this release, directly against the current caveman (`95227c7`, skill and proxy at its defaults) on our 4 coding tasks: 12% cheaper (−17% to −7%, 3 runs each), every hidden test passed on both sides. The 16% quoted before was measured with r3.1.

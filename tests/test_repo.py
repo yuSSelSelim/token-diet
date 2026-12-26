@@ -414,9 +414,14 @@ def test_1_3_0_claims_match_the_results():
             for c in ("rules r9", "caveman (shipped defaults)")}
     saved = 1 - cost["rules r9"] / cost["caveman (shipped defaults)"]
     assert f"{saved:.0%} less than the current [caveman]" in text
+    words = {c: sum(float(r["answer_tokens"]) for r in kit if r["condition"] == c) for c in cost}
+    shorter = 1 - words["rules r9"] / words["caveman (shipped defaults)"]
+    assert f"{saved:.0%} less on 4 coding tasks" in text and f"{shorter:.0%} shorter on those tasks" in text
     large = rows("opus56-fresh-start-large.csv")
     back = {a: sum(float(r["cost_usd"]) for r in large if r["arm"] == a) for a in ("resumed", "fresh")}
     assert f"coming back cost {1 - back['fresh'] / back['resumed']:.0%} less" in text
     pairs = rows("opus56-fresh-start.csv")
     assert [sum(int(r["hidden"]) for r in pairs if r["arm"] == a) for a in ("resumed", "fresh")] == [32, 32]
-    assert all(r["test_names"] == r["readme_line"] == "1" for r in pairs)
+    followed = {a: sum(int(r["test_names"]) + int(r["readme_line"]) for r in pairs if r["arm"] == a)
+                for a in ("resumed", "fresh", "cleared")}
+    assert followed == {"resumed": 8, "fresh": 8, "cleared": 0} and "| Plain `/clear` | no | **0 of 8** |" in text

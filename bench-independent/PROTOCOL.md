@@ -269,6 +269,12 @@ Written before any of these runs. The 16% in the README was measured with r3.1; 
 
 Result (`results/opus56-kit-r9-vs-caveman.csv`): r9 is cheaper, −12% (−17% to −7%), on all four tasks (tradebot −13%, debug −10%, refactor −7%, 10-turn session −13%). Both sides passed every hidden test in all 24 runs. Replies were 24% shorter. In two of its three 10-turn sessions r9 left fewer tests of its own in the project (10 against 22–25). The README now quotes 12% instead of 16%.
 
+## Twelfth round: what a plain /clear forgets
+
+Written before the runs. A reader pointed out that `/clear` alone avoids the cost too. It does. The question is what it loses in the middle of a task: the four half-done projects of the tenth round go through steps 7–10 once more in a new session that gets nothing, on the same rules and checks. Reported: how many of the 8 instructions given only in the conversation are followed (with the handoff: 8), hidden tests (32) and tokens. The two instructions were put there to test memory, so this shows that a gap exists, not how often it matters in practice. When a task is finished there is nothing to lose, and `/clear` is the better choice.
+
+Result (`results/opus56-fresh-start.csv`, arm `cleared`): 0 of 8 instructions followed, against 8 of 8 with the handoff and with the whole conversation. Hidden tests 32 of 32 in all three, so nothing looks wrong. Steps 7–10 cost $0.21 per run after a plain clear and $0.23 with the handoff.
+
 ## Re-run it
 
 Needs Claude Code (logged in), Go 1.26, Python 3.10+ with `tiktoken` and `pytest`, and the agy CLI for the judge. The measured runs came to roughly $105 at Opus 5.6 list price.

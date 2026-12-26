@@ -7,3 +7,7 @@ pair,arm,model,requests,cache_read_tokens,cache_creation_tokens,input_tokens,out
 3,fresh,claude-opus-5-6,9,268088,10556,24,4228,1,1,26,8
 4,fresh,claude-opus-5-6,9,267699,10740,24,4051,1,1,25,8
 4,resumed,claude-opus-5-6,8,271758,4619,24,3863,1,1,25,8
+1,cleared,claude-opus-5-6,9,247053,10921,24,3451,0,0,22,8
+2,cleared,claude-opus-5-6,9,247085,10868,24,3593,0,0,23,8
+3,cleared,claude-opus-5-6,9,243420,10771,24,3654,0,0,19,8
+4,cleared,claude-opus-5-6,10,273274,10999,26,3757,0,0,24,8
