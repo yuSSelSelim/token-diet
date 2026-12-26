@@ -229,6 +229,46 @@ Confirmation (round 2, 36 new runs): $0.475 with the hook against $0.642 publish
 
 Coming back after a break (`results/keep-warm-break.csv`): both sessions held 142,650 tokens and were left alone for 68 minutes. Without the hook the next message wrote 123,575 tokens again. With it, one refresh after 52 minutes and the next message together wrote 341 and read the rest. At Haiku's price ratios (read 0.1, one-hour write 2, output 5 times fresh input) the break cost **88% less, refresh included**; at those of Opus 5.6 (read 0.05) it would be 94%. One run per arm.
 
+## Ninth round: are the 1.2.0 figures repeatable?
+
+Written before any of these runs. Every figure below rested on few runs or small tasks. New runs only, on the subscription; whatever comes out is published and replaces the older figure in the README if it is less favorable.
+
+- **10-turn session**, no rules against r9: 4 new runs each. The claim (16% cheaper) holds if the 95% interval of the new runs stays below zero.
+- **Subagents on a larger task**: a copy of the boltons library with six planted bugs, one new function, tests and a changelog to write, done by a Sonnet 5.6 subagent. The plugin before 1.2.0 (no hook) against the 1.2.0 hook, 5 runs each, seven hidden tests. It holds if the interval stays below zero and the hook passes as many hidden tests.
+- **Coming back after a break**: four more Haiku sessions with `keep-warm`, three with a break of 70 minutes and one of 120 minutes (two refreshes), and one without for each length. It holds if all four are read from the cache on return.
+- **What keep-warm is worth in practice**: a replay of the author's sessions, once as if the computer never slept and once with the sleep times from the power log, where the log reaches. This is a simulation, not a proof.
+
+Results so far:
+
+- **10-turn session** (`results/opus56-kit-r9-session.csv`, round 9): −15% (−20% to −11%), 32% shorter answers, 8/8 hidden checks in all eight runs. The claim holds; the README figure becomes 15%.
+- **Subagents, larger task** (`results/opus56-subagents.csv`, round 3): $0.44 with the hook against $0.74 without, −40% (−51% to −21%), 7/7 hidden tests in all ten runs. The claim holds; the README keeps the lower 26%.
+- **keep-warm, replay**: +5.2% (+3.5% to +7.3%) over all sessions if the computer never slept, +3.0% (+0.3% to +3.5%) over the 8 sessions since 19 December with the real sleep times. That is less than the 5.5% quoted in 1.2.0.
+- **Coming back after a break** (`results/keep-warm-break.csv`, round 9): the first attempt was stopped after 35 minutes, before any refresh was due, because the computer was needed. The repeat had three sessions with `keep-warm` and one without, 70 minutes each; the 120-minute sessions were left out for time. All three were read whole from the cache on return (36 tokens written, against 11,828 without). The sessions were small (31,000 tokens), so the saving was 73%, not 88%. With round 8 that is 4 of 4. The claim holds for the mechanism.
+- **In daily use** the author's first three long breaks gained nothing: one was half an hour longer than the hook covers, and in two the lid was closed. What it is worth depends on the user's habits, not on the mechanism.
+
+## Tenth round: a fresh start from a handoff
+
+Written before any of these runs. Idea: after a break of more than an hour, a new session with a 9,500-character handoff (`fresh_start.py`, made by a script) replaces the rewrite of the whole conversation. The replay of the author's sessions says −12% to −15% (newer half −6% to −8%) if Claude reads 40,000–80,000 tokens again after each start. A compaction limit of 200,000–300,000 tokens was not reliably cheaper in the same replay and is dropped.
+
+- **Runs**: `run_fresh_start.py`, Opus 5.6, 4 pairs. One session does steps 1–6 of the 10-turn task; then the same state continues twice through steps 7–10: with the whole conversation, and in a new session with only the handoff. Two instructions are given only in the conversation, in steps 2 and 4, and are due in steps 8 and 10.
+- **It passes** if the handoff side loses no hidden test in total and follows at least 7 of the 8 instructions, or as many as the other side if that is fewer.
+- **Also reported**: tokens and requests of both sides. The session is small, so its cost says little about large ones; what Claude reads again is the number the replay needs.
+
+Result (`results/opus56-fresh-start.csv`): passed. 32/32 hidden tests and 8/8 instructions on both sides. The handoff side wrote 6,100 more tokens to the cache and took 1.5 more requests per run, far below the 40,000–80,000 tokens assumed.
+
+**Large real sessions**, written before the runs: two of the author's own sessions of about 180,000–215,000 tokens, chosen by size only. Each is asked where the work stands, which of the user's decisions still hold and what comes next: once resumed whole, once in a new session with the handoff, both with read-only tools. A blind Claude judge lists the facts of both answers. It passes if in both sessions the handoff answer names the same current task and next step, and contradicts nothing. The answers are private and are not published; only the counts are.
+
+Result (`results/opus56-fresh-start-large.csv`): passed. Both sessions, judged in both orders: same task, same next step, no contradiction. The two answers shared 17–18 of 26–31 facts; the handoff answer missed 5–9 details (mostly house rules and side notes) and had 4–6 the other left out. Coming back cost $0.55 instead of $3.25 for the two, 83% less. The handoff quotes short conversations at greater length since the small test above. Two sessions of one person is a small sample.
+
+## Eleventh round: r9 directly against caveman
+
+Written before any of these runs. The 16% in the README was measured with r3.1; r9 was only compared with no rules. So: r9 against caveman at `95227c7` (its newest commit on 27 December 2026) with skill and proxy at its shipped defaults, cache warming off because nothing pauses. The four coding tasks of our kit (tradebot, debug, refactor, 10-turn session), 3 new runs each, Opus 5.6, both sides at the same time.
+
+- **r9 is cheaper** if the 95% interval of the summed cost (bootstrap over the runs within each task) stays below zero and it passes at least as many hidden tests. Otherwise the README says that there is no measurable difference, or that caveman is cheaper.
+- These are our own small tasks. They say nothing about long files, where caveman's proxy was ahead on its own benchmark.
+
+Result (`results/opus56-kit-r9-vs-caveman.csv`): r9 is cheaper, −12% (−17% to −7%), on all four tasks (tradebot −13%, debug −10%, refactor −7%, 10-turn session −13%). Both sides passed every hidden test in all 24 runs. Replies were 24% shorter. In two of its three 10-turn sessions r9 left fewer tests of its own in the project (10 against 22–25). The README now quotes 12% instead of 16%.
+
 ## Re-run it
 
 Needs Claude Code (logged in), Go 1.26, Python 3.10+ with `tiktoken` and `pytest`, and the agy CLI for the judge. The measured runs came to roughly $105 at Opus 5.6 list price.

@@ -6,8 +6,9 @@ Every table here is checked against the raw data in [`results/`](../results) by 
 
 It depends on the work. In December 2026 we ran both on **Claude Opus 5.6**, using [caveman](https://github.com/JuliusBrussee/caveman)'s own benchmarks as well as ours ([full results](#opus-56-vs-caveman-on-its-own-benchmarks), [protocol](../bench-independent/PROTOCOL.md)):
 
-- **Coding in small projects: token-diet.** On our 7 tasks token-diet cost 14% less than no rules and 16% less than caveman with its shipped defaults (10-turn coding session −16% vs no rules, −19% vs caveman). It was cheaper than no rules on 5 of 7 tasks, and every coding run passed its tests in every condition. The tasks (4 coding, 3 chat) are ours.
+- **Coding in small projects: token-diet.** The rules that ship now (r9) cost 12% less than caveman with its shipped defaults on our 4 coding tasks (−17% to −7%, 3 runs each, all hidden tests passed on both sides, `results/opus56-kit-r9-vs-caveman.csv`), and 15% less than no rules in a 10-turn session (−20% to −11%). r9 sometimes writes fewer tests of its own. Measured earlier, with r3.1: On our 7 tasks token-diet cost 14% less than no rules and 16% less than caveman with its shipped defaults (10-turn coding session −16% vs no rules, −19% vs caveman). It was cheaper than no rules on 5 of 7 tasks, and every coding run passed its tests in every condition. The tasks (4 coding, 3 chat) are ours.
 - **Reading large files and logs with the Read tool: the optional read filter helps.** Without it token-diet doesn't help here: on caveman's own 32 tasks its proxy cut cost by 49%, while token-diet cost 4% more than no rules. With the filter, token-diet cost 22% less than full caveman on 12 new tasks written after we had frozen it. There the 7% difference to no rules is within the noise: only a long log and a large JSON file gained. On caveman's 32 tasks, which we tuned the filter on, it cost 43% less than no rules, level with full caveman and 12% more than caveman's proxy alone.
+- **Coming back after a long break: both keep the cache warm for a while, only token-diet has an answer for when it is gone.** caveman's proxy re-sends the last request while you pause, our `keep-warm` does the same job, and we have not compared the two. For a cache that is already gone we found nothing in caveman's documentation (`95227c7`); [`fresh-start`](HOOKS.md) then made coming back 83% cheaper on two real sessions of about 200,000 tokens.
 - **Questions and answers: token-diet is shorter, and leaves more out.** On caveman's 10 questions its answers were 19% shorter than caveman's and 50% shorter than no rules. A blind Gemini judge scored completeness 9.8 with no rules, 8.7 caveman, 8.1 token-diet (out of 10); correctness was level. The completeness gap to no rules is clear, the gap to caveman is at the edge of noise.
 
 So we don't claim token-diet is better in general. We ran these tests ourselves; an independent re-run is welcome as an issue.
@@ -28,7 +29,7 @@ So we don't claim token-diet is better in general. We ran these tests ourselves;
 - 🌍 Replies stay in the user's language; everything the user doesn't read (reasoning, code, commits, subagent briefs) is English.
 - 📏 Ships a native-vs-English token counter and the full benchmark kit, so you can re-check every claim.
 
-**Release v1.2.0 ships rules r9**, r3.1 with one sentence changed. **Release v1.1.0 ships rules r3.1** (Yayınlanan sürüm = rules r3.1): a ~350-token core `SKILL.md` plus `references/more.md`, read only when needed. Earlier labels `rules r1` and `rules r2` (v1.0.0) are kept below as history.
+**Release v1.2.0 ships rules r9**, r3.1 with one sentence changed; v1.3.0 ships the same rules. **Release v1.1.0 ships rules r3.1** (Yayınlanan sürüm = rules r3.1): a ~350-token core `SKILL.md` plus `references/more.md`, read only when needed. Earlier labels `rules r1` and `rules r2` (v1.0.0) are kept below as history.
 
 ## Benchmark
 

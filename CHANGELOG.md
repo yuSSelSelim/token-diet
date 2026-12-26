@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0
+- New, opt-in: the `fresh-start` plugin (or `./install.sh claude --fresh-start`). After a break of more than an hour in a large session it offers to continue in a new session from a short handoff, written by a script without a model call. Coming back to two real sessions of about 200,000 tokens cost 83% less; in 4 paired coding sessions no hidden test and no instruction was lost. It also works when the computer was asleep, where `keep-warm` cannot.
+- Rules r9, unchanged in this release, directly against the current caveman (`95227c7`, skill and proxy at its defaults) on our 4 coding tasks: 12% cheaper (−17% to −7%, 3 runs each), every hidden test passed on both sides. The 16% quoted before was measured with r3.1.
+- A lower compaction limit was not built: in the replay it was not reliably cheaper, because Claude reads again what it forgot.
+- The 1.2.0 figures were measured again with new runs. 10-turn session: 15% cheaper than no rules (−20% to −11%, 4 runs each; 1.2.0 said 16%). Subagent on a larger task: 40% cheaper than without the hook (−51% to −21%, 5 runs each). `keep-warm` replayed on real sessions: about 3–5% (1.2.0 said 5.5%). Its cache survived the break in 4 of 4 real tests, but it gains nothing while the lid is closed; `docs/HOOKS.md` says so now.
+
 ## 1.2.0
 - New, opt-in: the `keep-warm` plugin (or `./install.sh claude --keep-warm`). It refreshes the cache of a large idle session before it expires, so that coming back after a break does not write the whole conversation again. In a real test with a 68-minute break, coming back cost 88% less, refresh included. Replayed on the author's sessions it would save about 5.5% after its own cost; details and limits in `docs/HOOKS.md`.
 - The plugin now gives the rules to subagents too (`SubagentStart` hook). Before, a subagent had to load the skill itself, which took an extra step, and many didn't. On 3 coding tasks done by a Sonnet subagent this cost 26% less than the plugin before it (−34% to −16%, 36 runs, every hidden test passed; `results/opus56-subagents.csv`).

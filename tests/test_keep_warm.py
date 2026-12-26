@@ -138,7 +138,10 @@ def test_scripts_never_wait(session, tmp_path, entry):
 
 def test_break_claim_matches_the_run():
     with open(os.path.join(ROOT, "results", "keep-warm-break.csv"), encoding="utf-8") as f:
-        rows = list(csv.DictReader(f))
+        runs = list(csv.DictReader(f))
+    rows = [r for r in runs if r["round"] == "8"]
+    back = [r for r in runs if r["arm"] == "keep-warm" and r["event"] != "refresh"]
+    assert len(back) == 4 and all(int(r["cache_creation_tokens"]) < 100 for r in back)
     price = {"cache_read_tokens": .1, "cache_creation_tokens": 2, "input_tokens": 1, "output_tokens": 5}  # Haiku 5.5
     cost = {"keep-warm": 0, "none": 0}
     for r in rows:

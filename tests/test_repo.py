@@ -299,7 +299,7 @@ def test_release_uses_development_rule_labels():
     with open(os.path.join(ROOT, "CHANGELOG.md"), encoding="utf-8") as f:
         changelog = f.read()
     heads = [h for h in re.findall(r"^## (.+)$", changelog, re.M) if not h.startswith("Unreleased")]
-    assert heads == ["1.2.0", "1.1.0", "1.0.0 — ilk yayın"]
+    assert heads == ["1.3.0", "1.2.0", "1.1.0", "1.0.0 — ilk yayın"]
     assert "### Geliştirme sırasında" in changelog
 
 
@@ -399,3 +399,24 @@ def test_opus56_benchmarked_the_released_rules():
         with open(os.path.join(ROOT, path), encoding="utf-8") as f:
             texts.append(f.read())
     assert texts[0] == texts[1] and texts[1].replace(R9, R31) == texts[2]
+
+
+def test_1_3_0_claims_match_the_results():
+    def rows(name):
+        with open(os.path.join(ROOT, "results", name), encoding="utf-8", newline="") as f:
+            return list(csv.DictReader(f))
+
+    text = readme()
+    kit = rows("opus56-kit-r9-vs-caveman.csv")
+    full = {"tradebot": 7, "debug": 5, "refactor": 5, "long_session": 8}
+    assert len(kit) == 24 and all(int(r["hidden"]) == full[r["task"]] for r in kit)  # 3 runs of every task on both sides
+    cost = {c: sum(float(r["cost_usd"]) for r in kit if r["condition"] == c)
+            for c in ("rules r9", "caveman (shipped defaults)")}
+    saved = 1 - cost["rules r9"] / cost["caveman (shipped defaults)"]
+    assert f"{saved:.0%} less than the current [caveman]" in text
+    large = rows("opus56-fresh-start-large.csv")
+    back = {a: sum(float(r["cost_usd"]) for r in large if r["arm"] == a) for a in ("resumed", "fresh")}
+    assert f"coming back cost {1 - back['fresh'] / back['resumed']:.0%} less" in text
+    pairs = rows("opus56-fresh-start.csv")
+    assert [sum(int(r["hidden"]) for r in pairs if r["arm"] == a) for a in ("resumed", "fresh")] == [32, 32]
+    assert all(r["test_names"] == r["readme_line"] == "1" for r in pairs)
