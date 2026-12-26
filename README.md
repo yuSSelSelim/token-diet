@@ -1,10 +1,12 @@
 # token-diet
 
-**Shorter replies in your own language. Cheaper coding sessions. No proxy.**
+**Come back to yesterday's Claude Code session without paying for all of it again. Shorter replies, cheaper coding, no proxy.**
 
-![token-diet demo](docs/demo.gif)
+![fresh-start: coming back after a night, whole conversation $1.70, handoff $0.28](docs/fresh-start.gif)
 
-Real, unedited Sonnet answers: run 1 of the `listtuple` task in [`results/vs-caveman.csv`](results/vs-caveman.csv) (token-diet with the 1.0.0 rules).
+An hour after Claude's last answer its cache is gone, and your next message processes the whole conversation again. The optional `fresh-start` plugin notices that and offers to go on from a short handoff instead. On two real sessions of about 200,000 tokens coming back cost 83% less. (The screen is re-enacted; the notice and the costs are real: [numbers](results/opus56-fresh-start-large.csv), [limits](docs/HOOKS.md).)
+
+The main plugin, `token-diet`, makes everyday work cheaper: [what changes](#what-changes).
 
 ## Install
 
@@ -52,6 +54,10 @@ The skill targets coding, debugging and multi-step work. For quick chat question
 
 ## What changes
 
+![token-diet demo](docs/demo.gif)
+
+Real, unedited Sonnet answers: run 1 of the `listtuple` task in [`results/vs-caveman.csv`](results/vs-caveman.csv) (token-diet with the 1.0.0 rules).
+
 - **Replies get to the point.** The answer comes first, in your language, without greeting, recap or offers. On 10 developer questions the answers were half as long as Claude's own.
 - **Coding costs less.** On our 4 coding tasks, 12% less than the current [caveman](https://github.com/JuliusBrussee/caveman) with its proxy (−17% to −7%). A 10-turn session cost 15% less than plain Claude Opus 5.6. Every one of these runs passed its hidden tests.
 - **Subagents are included.** They get the same rules from the start. On 3 coding tasks a Sonnet subagent cost 26% less with them, and every hidden test passed; on a larger task (six bugs and a new function) 40% less.
@@ -67,7 +73,7 @@ The skill targets coding, debugging and multi-step work. For quick chat question
 - [fresh-start](docs/HOOKS.md) works even if the computer was off. When you come back to a large session, it holds your message once and offers to go on in a new session from a short handoff, written by a script without spending tokens. On two real sessions of about 200,000 tokens coming back cost 83% less, with the same task and next step in mind. In 4 paired coding sessions, work continued from the handoff passed as many hidden tests as with the whole conversation (32 of 32).
 - [keep-warm](docs/HOOKS.md) keeps the old conversation in the cache for up to about 4.5 hours, as long as the lid stays open. After 68 minutes, coming back to 143,000 tokens cost 88% less.
 
-We ran these tests ourselves and publish everything, including the five rule sets and three filters that failed: [benchmarks](docs/BENCHMARKS.md), [protocol](bench-independent/PROTOCOL.md). If your numbers differ, please [open an issue](../../issues/new/choose).
+**Nobody else has tested this yet.** We ran these tests ourselves (the folder name `bench-independent` only means that it is separate from the skill) and publish everything, including the five rule sets and three filters that failed: [benchmarks](docs/BENCHMARKS.md), [protocol](bench-independent/PROTOCOL.md). If your numbers differ, please [open an issue](../../issues/new/choose).
 
 ## What it does
 
