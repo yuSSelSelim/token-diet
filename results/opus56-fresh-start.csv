@@ -1,0 +1,9 @@
+pair,arm,model,requests,cache_read_tokens,cache_creation_tokens,input_tokens,output_tokens,test_names,readme_line,visible,hidden
+1,resumed,claude-opus-5-6,8,276389,5078,24,4223,1,1,25,8
+1,fresh,claude-opus-5-6,9,268526,10927,24,4377,1,1,24,8
+2,fresh,claude-opus-5-6,11,303320,11780,26,4164,1,1,25,8
+2,resumed,claude-opus-5-6,8,272688,4551,24,4168,1,1,25,8
+3,resumed,claude-opus-5-6,8,281958,5197,24,4499,1,1,25,8
+3,fresh,claude-opus-5-6,9,268088,10556,24,4228,1,1,26,8
+4,fresh,claude-opus-5-6,9,267699,10740,24,4051,1,1,25,8
+4,resumed,claude-opus-5-6,8,271758,4619,24,3863,1,1,25,8

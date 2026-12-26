@@ -119,3 +119,14 @@ def test_keep_warm_is_opt_in_and_wakes_from_the_background(tmp_path):
     stop = hooks["Stop"][0]["hooks"][0]
     assert stop["asyncRewake"] and stop["timeout"] == 3600 and Path(shlex.split(stop["command"])[-1]).exists()
     assert install(tmp_path, "gemini", "--keep-warm", check=False).returncode == 2
+
+
+def test_fresh_start_is_opt_in_and_runs_where_it_is_installed(tmp_path):
+    install(tmp_path, "claude", "--fresh-start")
+    assert install(tmp_path, "claude", "--fresh-start").stdout == ""
+    hooks = json.loads((tmp_path / ".claude" / "settings.json").read_text())["hooks"]
+    assert set(hooks) == {"UserPromptSubmit", "SessionStart"} and hooks["SessionStart"][0]["matcher"] == "clear"
+    command = shlex.split(hooks["UserPromptSubmit"][0]["hooks"][0]["command"])
+    done = subprocess.run(command, input="{}", text=True, capture_output=True, check=True)
+    assert (done.stdout, done.stderr) == ("", "")  # finds keep_warm.py next to it
+    assert install(tmp_path, "gemini", "--fresh-start", check=False).returncode == 2

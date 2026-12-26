@@ -109,12 +109,18 @@ def keep_warm(directory):
                  Stop={"asyncRewake": True, "timeout": 3600})
 
 
+def fresh_start(directory):
+    write(directory / "token-diet" / "keep_warm.py", (SOURCE / "hooks" / "keep_warm.py").read_bytes())  # imported by it
+    script_hooks(directory, "fresh_start.py", (("UserPromptSubmit", None), ("SessionStart", "clear")))
+
+
 def main():
     parser = argparse.ArgumentParser(prog="install.sh", description=__doc__)
     parser.add_argument("agents", nargs="+", choices=(*TARGETS, "all"))
     parser.add_argument("--hooks", action="store_true", help="Filter Claude and Codex shell output")
     parser.add_argument("--read-filter", action="store_true", help="Shorten large files Claude Code reads")
     parser.add_argument("--keep-warm", action="store_true", help="Keep the cache of idle Claude Code sessions alive")
+    parser.add_argument("--fresh-start", action="store_true", help="After a long break, offer to go on from a handoff")
     parser.add_argument("--project", type=Path, default=Path.cwd(), help="Cursor project directory (default: cwd)")
     args = parser.parse_args()
     targets = TARGETS if "all" in args.agents else args.agents
@@ -124,6 +130,8 @@ def main():
         parser.error("--read-filter requires claude")
     if args.keep_warm and "claude" not in targets:
         parser.error("--keep-warm requires claude")
+    if args.fresh_start and "claude" not in targets:
+        parser.error("--fresh-start requires claude")
     home = Path.home()
     claude = Path(os.getenv("CLAUDE_CONFIG_DIR", home / ".claude")).expanduser().resolve()
     codex = Path(os.getenv("CODEX_HOME", home / ".codex")).expanduser().resolve()
@@ -141,6 +149,8 @@ def main():
             read_filter(claude)
         if args.keep_warm:
             keep_warm(claude)
+        if args.fresh_start:
+            fresh_start(claude)
     if "codex" in targets:
         rules(codex / "AGENTS.md", body)
         if args.hooks:
