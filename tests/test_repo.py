@@ -409,7 +409,7 @@ def test_1_3_0_claims_match_the_results():
     text = readme()
     kit = rows("opus56-kit-r9-vs-caveman.csv")
     full = {"tradebot": 7, "debug": 5, "refactor": 5, "long_session": 8}
-    assert len(kit) == 24 and all(int(r["hidden"]) == full[r["task"]] for r in kit)  # 3 runs of every task on both sides
+    assert len(kit) == 24 and all(int(r["hidden"]) == full[r["task"]] for r in kit)  # 3 runs per task and side
     cost = {c: sum(float(r["cost_usd"]) for r in kit if r["condition"] == c)
             for c in ("rules r9", "caveman (shipped defaults)")}
     saved = 1 - cost["rules r9"] / cost["caveman (shipped defaults)"]
