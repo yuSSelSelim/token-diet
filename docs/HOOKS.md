@@ -12,14 +12,16 @@ The read filter is a plugin of its own: `/plugin install read-filter --marketpla
 
 An hour after Claude's last answer the cache is gone, and your next message processes the whole conversation again. This [hook](../token-diet/hooks/fresh_start.py) holds that message back once and tells you so. Then you choose:
 
-- **Go on from a handoff**: press Esc twice, enter `/clear`, send "continue". The new session gets your message, the latest parts of the conversation, the files changed and the path of the old transcript, 9,500 characters at most. `/resume` still opens the old session.
+- **Go on from a handoff**: press Esc twice, enter `/clear`, send "continue". The new session gets your message, the latest parts of the conversation, rules you gave earlier, the files changed and the path of the old transcript, 9,500 characters at most. `/resume` still opens the old session.
 - **Go on as before**: press Enter again.
 
 A script writes the handoff, so it costs no tokens. It is kept in `~/.token-diet`, readable only by you, and deleted when it is used or when you go on as before. Nothing is sent anywhere else.
 
 It leaves alone: sessions under 150,000 tokens, the 5-minute cache that API keys use, `claude -p`, commands, messages over 3,000 characters or with images, and sessions that schedule their own prompts.
 
-Measured on Opus 5.6: two real sessions of about 200,000 tokens cost 83% less to come back to (0.55 instead of 3.25 dollars), and Claude named the same task and next step (`results/opus56-fresh-start-large.csv`). In 4 paired coding sessions both sides passed 32 of 32 hidden tests and followed 8 of 8 instructions given only in the conversation (`results/opus56-fresh-start.csv`). A plain `/clear` in the same place followed 0 of the 8. A handoff does leave out details: Claude can look them up in the old transcript, but may not know that something is missing. Replayed on all of the author's sessions, always choosing the handoff would have saved about 12–15% of the total cost, 6–8% in the newer half. That is an estimate for one person.
+Measured on Opus 5.6: two real sessions of about 200,000 tokens cost 83% less to come back to (0.55 instead of 3.25 dollars), and Claude named the same task and next step (`results/opus56-fresh-start-large.csv`). In 4 paired coding sessions both sides passed 32 of 32 hidden tests and followed 8 of 8 instructions given only in the conversation (`results/opus56-fresh-start.csv`). A plain `/clear` in the same place followed 0 of the 8. Rules such as "don't touch this pivot" or "always run the tests" are taken from your own messages in the whole session, word for word, up to 2,000 characters. The script recognises them by their wording in English and Turkish, so a rule phrased differently, or in another language, is only kept while its message is recent. Pasted text does not count. In the author's 19 largest sessions it recognised 19 such sentences; the handoff used to hold 4 of them and now holds all 19. A few were not really rules.
+
+A handoff does leave out details: Claude can look them up in the old transcript, but may not know that something is missing. Replayed on all of the author's sessions, always choosing the handoff would have saved about 12–15% of the total cost, 6–8% in the newer half. That is an estimate for one person.
 
 To see how often this happens to you, run [`break_cost.py`](../token-diet/scripts/break_cost.py): no tokens, no network, totals only.
 

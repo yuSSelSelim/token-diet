@@ -112,6 +112,51 @@ def test_script_answers_only_in_the_terminal(session, tmp_path, entry, blocked):
     assert not blocked or json.loads(r.stdout)["decision"] == "block"
 
 
+def note(log, *rows):
+    log.write_text("".join(rows), encoding="utf-8")
+    turns, files, _ = fresh_start.conversation(log)
+    text = fresh_start.handoff(log, turns, files, "go on", fresh_start.rules(log))
+    assert len(text) <= fresh_start.LIMIT
+    return text
+
+
+def long_talk(count=60):
+    return "".join(user(f"Step {i}: " + "word " * 60) + reply(said("Done. " * 60)) for i in range(count))
+
+
+def test_old_rules_stay_when_their_message_no_longer_fits(tmp_path):
+    first = "Here is the receiver model. Don't touch this pivot, don't rescale the receivers. The barrel is 40 cm."
+    text = note(tmp_path / "s", user(first), user("Kabzayı düzelt. Kodda değişiklik yapma"), long_talk(),
+                user("From now on use metric units."))
+    listed = text.split("Rules the user gave")[1].split("\n\n")[0]
+    assert "\n- Don't touch this pivot, don't rescale the receivers." in listed and "- Kodda değişiklik yapma" in listed
+    assert "barrel" not in text and text.count("metric units") == 1 and "metric" not in listed
+
+
+def test_text_without_a_rule_and_pasted_text_are_not_listed(tmp_path):
+    rows = [user(x) for x in ("I don't know the time.", "Why does it never stop?", "Tamam ama devam et",
+                              '<pasted_content id="1">\nNever run this.\n</pasted_content id="1">',
+                              "```\nalways: true, never: no\n```")]
+    rows.append(user([{"type": "tool_result", "content": "Never edit this file."}]))
+    assert "Rules the user gave" not in note(tmp_path / "s", *rows, long_talk())
+
+
+def test_many_rules_leave_room_for_the_latest_work(tmp_path):
+    rules = [user(f"Never change file number {i} in the project folder.") for i in range(200)]
+    text = note(tmp_path / "s", *rules, long_talk())
+    assert "number 199 " in text and "number 0 " not in text and "Step 59:" in text and "Step 55:" in text
+
+
+def test_messages_sent_while_claude_works_count(tmp_path):
+    def queued(text, kind):
+        extra = {"type": "queued_command", "prompt": text, "origin": {"kind": kind}}
+        return json.dumps({"type": "attachment", "attachment": extra}) + "\n"
+
+    text = note(tmp_path / "s", user("Build it."), queued("Use blue.", "human"), queued("Task finished.", "task"),
+                queued([{"type": "text", "text": "Never use red."}], "human"), reply(said("Blue it is.")))
+    assert "User: Use blue." in text and "User: Never use red.\nClaude: Blue it is." in text and "Task fin" not in text
+
+
 def test_broken_input_never_blocks():
     r = subprocess.run([sys.executable, "-I", fresh_start.__file__], input="{", capture_output=True, text=True,
                        env={**os.environ, "CLAUDE_CODE_ENTRYPOINT": "cli"})

@@ -23,8 +23,18 @@ VALID = 30 * 60  # seconds in which /clear picks the handoff up
 MAX_PROMPT = 3_000  # characters; a longer message would not fit into the handoff whole
 LIMIT = 9_500  # characters; Claude Code cuts hook output at 10,000
 TAIL = 16_000_000  # bytes read from the end of the transcript
+RULES = 2_000  # characters for rules from further back than the excerpts reach
+SCAN = 4  # seconds at most to look for them; the hook has 10
 SCHEDULERS = ("CronCreate", "ScheduleWakeup")
 MACHINE = re.compile(r"\s*(/|<(?!pasted_content)|Stop hook feedback)")  # commands, notifications, hook messages
+PASTED = re.compile(r"<pasted_content.*?(?:</pasted_content[^>]*>|\Z)|```.*?(?:```|\Z)", re.S)
+# English and Turkish. The last line is the Turkish "don't": -ma/-me by vowel harmony at the end of a clause.
+RULE = re.compile(r"""
+    (?:^|[,;:(]\s*|\b(?:and|but|please|so|also)\s+)(?:do\s?n['’]?t|do\s+not|never|always|avoid|make\s+sure|leave|keep)\b
+    | \b(?:must|should)(?:\s+not|\s+never|n['’]?t)\b | \bfrom\s+now\s+on\b
+    | \b(?:asla|sakın|her\s+zaman|bundan\s+(?:sonra|böyle))\b
+    | \b(?!ama\b|\w*(?:time|theme|scheme|extreme)\b)\w*(?:[aıou][^\Waeıioöuü]{0,3}ma|[eiöü][^\Waeıioöuü]{0,3}me)
+      (?:y[ıi]n(?:[ıi]z)?|yal[ıi]m|yelim|s[ıi]n(?:lar|ler)?)?\s*(?:[,;.!]|$)""", re.I | re.X)
 ASK = (
     "token-diet: you were away for {hours:.1f} h, so the cache of this conversation ({tokens:,} tokens) is gone and "
     "your message would process all of it again.\n"
@@ -46,6 +56,41 @@ def cut(text, size):
     return text if len(text) <= size else f"{text[:size * 2 // 3].rstrip()} [...] {text[-size // 3:].lstrip()}"
 
 
+def said(row):
+    """What the user typed in this transcript row, also while Claude was working; "" if it is something else."""
+    if not isinstance(row, dict) or row.get("isSidechain") or row.get("isMeta") or row.get("isCompactSummary"):
+        return ""
+    extra = row.get("attachment") or {}
+    if extra.get("type") == "queued_command" and (extra.get("origin") or {}).get("kind") == "human":
+        content = extra.get("prompt") or ""
+    else:
+        content = (row.get("message") or {}).get("content") or "" if row.get("type") == "user" else ""
+    if not isinstance(content, str):
+        content = "\n".join(b["text"] for b in content if b.get("type") == "text")
+    return "" if MACHINE.match(content) else content.strip()
+
+
+def rules(path):
+    """Sentences of the user that sound like a standing rule, from the whole transcript, oldest first."""
+    found, stop = {}, time.monotonic() + SCAN
+    with open(path, "rb") as f:
+        for line in f:
+            if time.monotonic() > stop:
+                break
+            if b'"tool_result"' in line or not (b'"user"' in line or b'"queued_command"' in line):
+                continue
+            try:
+                text = said(json.loads(line))
+            except ValueError:
+                continue
+            for part in re.split(r"(?<=[.!?])\s+|\n+", PASTED.sub("\n", text)):
+                part = part.strip(" \t-*•")
+                if 8 <= len(part) <= 300 and part[-1] != "?" and RULE.search(part):
+                    found.pop(part, None)
+                    found[part] = True
+    return list(found)
+
+
 def conversation(path):
     """([[user message, last answer to it], ...], changed files, whether the session schedules its own prompts)."""
     with open(path, "rb") as f:
@@ -59,12 +104,13 @@ def conversation(path):
             continue
         if not isinstance(row, dict) or row.get("isSidechain") or row.get("isMeta") or row.get("isCompactSummary"):
             continue
-        content = (row.get("message") or {}).get("content") or []
-        blocks = [{"type": "text", "text": content}] if isinstance(content, str) else content
-        text = "\n".join(b["text"] for b in blocks if b.get("type") == "text").strip()
-        if row.get("type") == "user" and text and not MACHINE.match(text):
-            turns.append([text, ""])
+        user = said(row)
+        if user:
+            turns.append([user, ""])
         elif row.get("type") == "assistant":
+            content = (row.get("message") or {}).get("content") or []
+            blocks = [{"type": "text", "text": content}] if isinstance(content, str) else content
+            text = "\n".join(b["text"] for b in blocks if b.get("type") == "text").strip()
             for block in blocks:
                 scheduled |= block.get("name") in SCHEDULERS
                 name = (block.get("input") or {}).get("file_path") if block.get("name") in ("Edit", "Write") else None
@@ -76,12 +122,19 @@ def conversation(path):
     return turns, list(files)[-15:], scheduled
 
 
-def handoff(path, turns, files, prompt):
+def handoff(path, turns, files, prompt, standing=()):
     head = INTRO.format(path=path)
     end = "\n\nFiles changed most recently:\n" + "\n".join(files) if files else ""
     end += ("\n\nThe user's latest message. It was held back and is not answered yet, so answer it now, even if the "
             "user only says to continue:\n" + prompt)
-    room = LIMIT - len(head) - len(end)
+    title = "\n\nRules the user gave further back, oldest first; a later message may have changed them:"
+    kept, size = [], len(title)
+    for rule in reversed(standing):
+        if size + len(rule) + 3 > RULES:
+            break
+        size += len(rule) + 3
+        kept.insert(0, rule)
+    room = LIMIT - len(head) - len(end) - (size if kept else 0)
     for scale in (4, 2, 1):  # a short conversation is quoted at greater length
         parts, used = [], 0
         for n, (user, answer) in enumerate(reversed(turns)):
@@ -94,7 +147,9 @@ def handoff(path, turns, files, prompt):
             parts.append(part)
         else:
             break
-    return head + "".join(reversed(parts)) + end
+    recent = "".join(reversed(parts))
+    kept = [rule for rule in kept if rule not in recent]
+    return head + (title + "".join(f"\n- {rule}" for rule in kept) if kept else "") + recent + end
 
 
 def files_for(event):
@@ -119,7 +174,7 @@ def on_prompt(event, now):
     if scheduled or not turns:  # nobody may be there to send a scheduled prompt again
         return None
     HOME.mkdir(mode=0o700, parents=True, exist_ok=True)
-    text = handoff(event["transcript_path"], turns, files, event["prompt"])
+    text = handoff(event["transcript_path"], turns, files, event["prompt"], rules(event["transcript_path"]))
     for path, value in ((note, {"time": now, "text": text, "asked": asked.name}), (asked, {})):
         path.write_text(json.dumps(value), encoding="utf-8")
         path.chmod(0o600)

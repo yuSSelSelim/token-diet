@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- `fresh-start` keeps rules you gave early in a long session ("don't touch this pivot"), word for word, even when their message no longer fits into the handoff. Recognised in English and Turkish. Reported by a reader on Reddit.
+- `fresh-start` no longer loses messages you sent while Claude was working.
 - `token-diet/scripts/break_cost.py` shows from your own transcripts how often you come back to a large session after its cache is gone, how long you were away and what it cost. No tokens, no network.
 - Measured what a plain `/clear` forgets in the middle of a task: 0 of 8 instructions given only in the conversation were still followed, against 8 of 8 with the `fresh-start` handoff.
 
