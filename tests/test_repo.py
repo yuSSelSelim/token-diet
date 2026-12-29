@@ -299,7 +299,7 @@ def test_release_uses_development_rule_labels():
     with open(os.path.join(ROOT, "CHANGELOG.md"), encoding="utf-8") as f:
         changelog = f.read()
     heads = [h for h in re.findall(r"^## (.+)$", changelog, re.M) if not h.startswith("Unreleased")]
-    assert heads == ["1.3.0", "1.2.0", "1.1.0", "1.0.0 — ilk yayın"]
+    assert heads == ["1.4.0", "1.3.0", "1.2.0", "1.1.0", "1.0.0 — ilk yayın"]
     assert "### Geliştirme sırasında" in changelog
 
 

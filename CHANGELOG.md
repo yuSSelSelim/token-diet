@@ -1,9 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.4.0
 - `fresh-start` keeps rules you gave early in a long session ("don't touch this pivot"), word for word, even when their message no longer fits into the handoff. Recognised in English and Turkish. Reported by a reader on Reddit.
 - The `fresh-start` handoff lists uncommitted files from `git status`, also those changed by a command or a subagent, and keeps failed attempts you named ("we tried Redis and it broke prod"). Suggested by a reader on Reddit.
-- After a long session the `fresh-start` handoff comes in two parts, so that all your earlier messages arrive, not only the latest: 904 of 904 in the author's 12 long sessions, 366 before. In 5 of 5 runs Claude followed limits named 140 messages earlier; with one part in 0 of 5.
+- After a long session the `fresh-start` handoff comes in two parts, so that all your earlier messages arrive, not only the latest: 904 of 904 in the author's 12 long sessions, 366 before. In 5 of 5 runs Claude followed limits named 140 messages earlier; with the first part alone in 0 of 5 (Haiku 5.5, one session, `docs/HOOKS.md`).
 - `fresh-start` no longer gives a session the handoff of another one in the same folder, and one unreadable transcript row no longer costs the handoff.
 - `fresh-start` no longer loses messages you sent while Claude was working.
 - `token-diet/scripts/break_cost.py` shows from your own transcripts how often you come back to a large session after its cache is gone, how long you were away and what it cost. No tokens, no network.
